@@ -1,0 +1,42 @@
+Jeddah 2025: 50 laps | 1143 strategies (5 real ones off the grid) | 1000 draws
+Circuit in the fitted model: yes; season 2025 in the fit: no, fresh draw
+Pit loss 20.8 +/- 1.4 s | safety car rate 0.70/race, VSC 0.40/race
+Assumed fresh-tyre advantage over hard: soft 0.3-0.7 s, medium 0.1-0.4 s   <- NOT identified by the data
+Longest stints allowed (99% quantile of stints actually run): {'HARD': 49, 'MEDIUM': 38, 'SOFT': 36}
+
+Best strategies by expected regret. Regret is measured against the best strategy ON EACH DRAW (hindsight about safety cars), so even the best strategy shows a large mean regret: compare strategies with each other, not with zero.
+ strategy  mean_vs_best_s  regret_mean_s  regret_p90_s  prob_best  used_by
+M26 | S24            0.00           7.93         16.30       0.05        0
+M23 | S27            0.13           8.06         17.85       0.06        0
+S26 | M24            0.25           8.17         18.38       0.04        0
+S23 | M27            0.27           8.19         17.52       0.05        0
+M29 | S21            0.65           8.58         16.78       0.04        0
+S29 | M21            0.93           8.86         19.42       0.03        0
+M20 | S30            1.08           9.00         19.58       0.05        0
+S20 | M30            1.15           9.07         18.79       0.03        0
+
+Strategies actually run by finishers (13 drivers; 1 more ignored for a stint under 5 laps, which points to an incident), with their model rank:
+ strategy  used_by  rank  regret_mean_s  regret_p90_s
+M19 | H31        3    40          15.46         27.06
+M21 | H29        2    37          14.70         26.05
+M20 | H30        2    38          14.97         26.48
+H34 | M16        2    58          17.30         28.93
+M29 | H21        1    34          14.39         24.76
+M22 | H28        1    33          14.26         25.59
+M23 | H27        1    31          14.13         25.65
+M18 | H32        1    45          15.96         27.72
+
+Best real strategy (M23 | H27) has mean regret 14.1 s, against 7.9 s for the model's best (M26 | S24).
+No finisher ran a soft-tyre strategy here.
+
+SENSITIVITY: how the recommendation depends on the assumed soft advantage (medium assumed half as large; same random draws throughout):
+ soft_adv_s      best  best_uses_soft  p_best_is_a_soft_plan best_real  real_gap_s
+        0.0 M22 | H28           False                   0.46 M22 | H28        0.00
+        0.1 M22 | H28           False                   0.65 M22 | H28        0.00
+        0.2 H26 | M24           False                   0.75 M22 | H28        0.05
+        0.3 M26 | S24            True                   0.83 M23 | H27        1.78
+        0.4 M26 | S24            True                   0.88 M23 | H27        4.10
+        0.5 M26 | S24            True                   0.92 M23 | H27        6.42
+        0.6 M23 | S27            True                   0.95 M29 | H21        8.77
+        0.8 M23 | S27            True                   0.97 M29 | H21       13.14
+The model's best plan first uses softs at an assumed advantage of 0.3 s.

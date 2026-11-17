@@ -1,0 +1,71 @@
+Catalunya 2025: 66 laps | 1005 strategies (17 real ones off the grid) | 500 draws
+Circuit in the fitted model: yes; season 2025 in the fit: no, fresh draw
+Pit loss 23.0 +/- 1.7 s | REPLAY: neutralised laps of the real race = [54, 55, 56, 57, 58, 59, 60]
+Assumed fresh-tyre advantage over hard: soft 0.3-0.7 s, medium 0.1-0.4 s   <- NOT identified by the data
+Longest stints allowed (99% quantile of stints actually run): {'HARD': 36, 'MEDIUM': 33, 'SOFT': 25}
+
+Best strategies by expected regret. Regret is measured against the best strategy ON EACH DRAW (hindsight about safety cars), so even the best strategy shows a large mean regret: compare strategies with each other, not with zero.
+       strategy  mean_vs_best_s  regret_mean_s  regret_p90_s  prob_best  used_by
+S23 | M33 | S10            0.00          13.09         32.59       0.19        0
+S20 | S18 | M28            0.23          13.33         29.20       0.00        0
+S20 | S21 | M25            0.36          13.45         31.20       0.04        0
+S20 | M21 | S25            0.43          13.53         29.62       0.00        0
+S17 | S21 | M28            0.49          13.58         29.52       0.00        0
+M20 | S21 | S25            0.49          13.58         30.19       0.00        0
+S23 | H33 | S10            0.62          13.71         31.96       0.12        0
+M23 | S18 | S25            0.78          13.87         30.15       0.00        0
+
+Strategies actually run by finishers (17 drivers; 0 more ignored for a stint under 5 laps, which points to an incident), with their model rank:
+                  strategy  used_by  rank  regret_mean_s  regret_p90_s
+           S18 | M26 | S22        1    49          15.56         29.88
+           S20 | M23 | M23        1    70          16.25         28.23
+     S20 | M21 | S14 | S11        1   205          18.63         32.01
+     S14 | M25 | S15 | S12        1   282          19.76         31.06
+     S10 | S21 | M24 | S11        1   313          20.26         33.20
+     S17 | M23 | M15 | S11        1   356          20.67         30.92
+           S19 | M30 | S17        1   357          20.68         36.27
+     S15 | M27 | S12 | S12        1   451          21.95         33.07
+      S9 | S25 | M21 | S11        1   474          22.24         38.41
+      S8 | M27 | M19 | S12        1   737          25.98         40.06
+      S16 | M30 | S9 | S11        1   786          26.80         40.72
+      S21 | M27 | S7 | S11        1   794          26.93         40.85
+      S19 | M29 | S7 | S11        1   853          27.95         41.97
+      S22 | M27 | S6 | S11        1   870          28.39         42.75
+M8 | S16 | S20 | S10 | S12        1   999          33.57         48.76
+      S9 | M36 | S11 | S10        1  1004          35.21         55.63
+S13 | S16 | M18 | S8 | H11        1  1005          35.61         46.84
+
+Best real strategy (S18 | M26 | S22) has mean regret 15.6 s, against 13.1 s for the model's best (S23 | M33 | S10).
+
+SENSITIVITY: how the recommendation depends on the assumed soft advantage (medium assumed half as large; same random draws throughout):
+ soft_adv_s            best  best_uses_soft       best_real  real_gap_s
+        0.0 H26 | H30 | M10           False S20 | M23 | M23       16.49
+        0.1 H26 | H30 | M10           False S20 | M23 | M23       12.84
+        0.2 H26 | H30 | S10            True S20 | M23 | M23        9.44
+        0.3 H26 | H30 | S10            True S20 | M23 | M23        6.09
+        0.4 S23 | H33 | S10            True S20 | M23 | M23        3.36
+        0.5 S23 | M33 | S10            True S18 | M26 | S22        2.51
+        0.6 S20 | S18 | M28            True S18 | M26 | S22        2.45
+        0.8 S20 | S21 | M25            True S18 | M26 | S22        3.24
+The model's best plan first uses softs at an assumed advantage of 0.2 s.
+
+SENSITIVITY: how much faster would tyres have to wear (x the model's prediction) for the strategies teams ran to be optimal? (soft advantage drawn from the assumed range)
+ deg_scale            best  best_stops             best_real  real_stops  real_gap_s
+      0.75 S23 | M33 | S10           2       S18 | M26 | S22           2        4.49
+      1.00 S23 | M33 | S10           2       S18 | M26 | S22           2        2.47
+      1.25 S20 | S18 | M28           2       S18 | M26 | S22           2        2.47
+      1.50 S17 | S18 | H31           2       S20 | M23 | M23           2        2.14
+      2.00 S17 | H21 | H28           2 S20 | M21 | S14 | S11           3        2.84
+
+JOINT SENSITIVITY: gap (s) between the model's best plan and the best plan teams ran, for each soft advantage (rows) and degradation multiplier (columns). Small = teams' choices are optimal under those assumptions.
+deg_scale   0.75  1.00  1.25  1.50  2.00  2.50
+soft_adv_s                                    
+0.0         16.2  16.5  17.7  18.9  20.2  21.1
+0.1         13.4  12.8  14.1  15.3  16.4  17.9
+0.2         10.7   9.4  10.6  11.7  12.7  14.6
+0.3          7.9   6.1   7.2   8.4   9.4  11.4
+0.4          4.8   3.4   3.9   5.0   6.2   8.1
+0.5          4.5   2.5   2.3   1.9   2.9   4.9
+0.6          4.3   2.4   2.7   2.2   0.0   1.7
+Smallest gap: 0.00 s at soft advantage 0.6 s and degradation x2.0 (model's best there: S20 | M21 | S14 | S11).
+Cells within 0.5 s: (0.6, x2.0)

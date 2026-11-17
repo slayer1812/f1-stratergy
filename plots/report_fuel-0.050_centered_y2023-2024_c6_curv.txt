@@ -1,0 +1,56 @@
+11249 laps | 12 races | 6 circuits | 2 seasons | 235 driver-races | 593 stints
+  2023 Saudi Arabian Grand Prix      compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Azerbaijan Grand Prix         compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Spanish Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Hungarian Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 United States Grand Prix      compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Las Vegas Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Saudi Arabian Grand Prix      compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Spanish Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Hungarian Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Azerbaijan Grand Prix         compounds: ['MEDIUM', 'HARD']
+  2024 United States Grand Prix      compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Las Vegas Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+
+Building the model. The FIRST run compiles it (can take several minutes) before any sampling progress appears.
+Saved data\processed\trace_fuel-0.050_centered_y2023-2024_c6_curv.nc
+Saved data\processed\posterior_fuel-0.050_centered_y2023-2024_c6_curv.npz  (input for scripts/recommend_strategy.py)
+
+Diagnostics: divergences = 0 | max R-hat = 1.003 | min ESS = 1661
+
+Parameters (posterior mean, 94% interval):
+                   mean        sd        q3%      q97%  r_hat  ess
+name                                                              
+mu_fuel        -0.06924  0.004681   -0.07768  -0.06007  1.002 1840
+sd_fuel         0.01593  0.003986    0.01007   0.02471      1 2994
+off_soft_mu   -0.007483    0.1075    -0.2047    0.1938      1 4664
+off_med_mu       -0.177   0.07075    -0.3129  -0.04414 0.9998 3191
+sd_off           0.2058    0.0594     0.1099    0.3313  1.002 2286
+log_deg_hard      -3.22    0.2518     -3.717    -2.753 0.9998 4633
+inc_med          0.2135    0.1276     0.0192    0.4796 0.9994 5899
+inc_soft         0.2104    0.1508    0.01089    0.5558 0.9993 4737
+tau_circuit      0.2639    0.1806    0.01562    0.6579 0.9996 2867
+tau_season       0.2133    0.1589    0.01102    0.5678 0.9998 4937
+tau_race         0.4157    0.1525     0.1062    0.7025  1.003 1661
+tau_rc             0.37   0.09377     0.2223    0.5693  1.003 1845
+sd_driver        0.6355   0.03331     0.5758    0.7022  1.001 4852
+sd_stint         0.2721   0.01368     0.2475    0.2984  1.003 1847
+sigma            0.3391   0.00514     0.3293    0.3487 0.9997 7088
+nu                2.329   0.07217      2.198     2.472 0.9998 7135
+curv_mu       7.645e-05 0.0001137 -0.0001372 0.0002942  1.002 2031
+sd_curv       0.0003577 0.0001071  0.0002082 0.0006053 0.9995 2981
+deg_global[0]   0.06359   0.01857    0.03587    0.1049 0.9998 4724
+deg_global[1]   0.05112   0.01336    0.03065    0.0803 0.9998 4645
+deg_global[2]   0.04126   0.01063    0.02431   0.06371 0.9997 4692
+
+Global degradation (s per lap of wear):  mean [5%, 95%]
+  SOFT   0.064  [0.038, 0.097]
+  MEDIUM 0.051  [0.033, 0.076]
+  HARD   0.041  [0.026, 0.060]
+  soft minus hard: 0.022  [0.006, 0.046]  <- identified from the data; the absolute level depends on the fuel prior
+
+Global degradation by season (posterior mean [5%, 95%]), s per lap of wear:
+  2023: SOFT 0.058 [0.036, 0.087] | MEDIUM 0.047 [0.030, 0.067] | HARD 0.038 [0.025, 0.053]
+  2024: SOFT 0.068 [0.043, 0.102] | MEDIUM 0.054 [0.036, 0.078] | HARD 0.044 [0.029, 0.062]
+
+Saved plots\bayes_fuel-0.050_centered_y2023-2024_c6_curv.png and plots\report_fuel-0.050_centered_y2023-2024_c6_curv.txt

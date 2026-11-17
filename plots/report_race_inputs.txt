@@ -1,0 +1,64 @@
+Green-flag pit stops measured: 1554 across 24 circuits
+Overall: median 22.2 s, 10th-90th percentile 18.7-27.8 s
+
+Pit loss by circuit (seconds; sd is a robust spread):
+          Location  n_stops  dropped  median_loss  sd
+ Spa-Francorchamps       69        1         18.2 1.4
+         Melbourne       60        4         18.4 4.8
+          Montreal       73        1         18.8 2.4
+       Monte Carlo       76        3         19.2 3.1
+       Silverstone       10        2         19.7 1.6
+             Miami       30        1         20.0 1.2
+            Jeddah       26        1         20.8 1.4
+       Hungaroring      103        1         21.0 1.5
+            Austin       73        1         21.1 1.6
+         Spielberg       93        3         21.2 1.3
+              Baku       33        0         21.4 1.3
+        Interlagos       63        3         22.1 1.1
+         Las Vegas       63        3         22.4 1.6
+Yas Marina Circuit       81        3         22.4 1.6
+            Suzuka       77        0         22.6 1.4
+       Mexico City       54        3         22.7 1.4
+         Zandvoort       44        0         22.7 1.5
+          Shanghai       41        3         22.9 1.3
+         Catalunya      123        0         23.0 1.7
+            Sakhir      103        4         24.0 1.4
+             Monza       69        3         25.3 1.0
+         Singapore       44        1         27.5 5.4
+            Lusail       66        2         27.7 1.5
+             Imola       35        2         28.1 1.1
+
+Neutralised periods across 70 races:
+  SC    43 periods, 0.61 per race, mean 5.3 laps affected
+  VSC   30 periods, 0.43 per race, mean 2.8 laps affected
+  RED    7 periods, 0.10 per race, mean 2.7 laps affected
+
+Shrinkage strength estimated from the data (extra races at the overall rate; large = circuits differ little more than chance):
+  RED 14.8, SC 10.4, VSC 50.0
+
+Safety car rate per race by circuit (raw vs shrunk toward the overall rate):
+          Location  races  periods  raw_rate  shrunk_rate
+         Melbourne      3        6      2.00         0.92
+        Interlagos      3        4      1.33         0.78
+            Lusail      3        4      1.33         0.78
+          Montreal      3        4      1.33         0.78
+         Zandvoort      3        4      1.33         0.78
+            Jeddah      3        3      1.00         0.70
+              Baku      3        2      0.67         0.63
+         Las Vegas      3        2      0.67         0.63
+       Silverstone      3        2      0.67         0.63
+         Spielberg      3        2      0.67         0.63
+       Mexico City      3        2      0.67         0.63
+             Imola      2        1      0.50         0.60
+          Shanghai      2        1      0.50         0.60
+            Suzuka      3        1      0.33         0.55
+            Austin      3        1      0.33         0.55
+         Catalunya      3        1      0.33         0.55
+            Sakhir      3        1      0.33         0.55
+         Singapore      3        1      0.33         0.55
+             Miami      3        1      0.33         0.55
+       Hungaroring      3        0      0.00         0.48
+             Monza      3        0      0.00         0.48
+       Monte Carlo      3        0      0.00         0.48
+ Spa-Francorchamps      3        0      0.00         0.48
+Yas Marina Circuit      3        0      0.00         0.48

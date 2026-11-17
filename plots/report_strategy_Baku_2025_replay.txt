@@ -1,0 +1,68 @@
+Baku 2025: 51 laps | 1143 strategies (9 real ones off the grid) | 500 draws
+Circuit in the fitted model: yes; season 2025 in the fit: no, fresh draw
+Pit loss 21.4 +/- 1.3 s | REPLAY: neutralised laps of the real race = [1, 2, 3, 4]
+Assumed fresh-tyre advantage over hard: soft 0.3-0.7 s, medium 0.1-0.4 s   <- NOT identified by the data
+Longest stints allowed (99% quantile of stints actually run): {'HARD': 50, 'MEDIUM': 37, 'SOFT': 36}
+
+Best strategies by expected regret. Regret is measured against the best strategy ON EACH DRAW (hindsight about safety cars), so even the best strategy shows a large mean regret: compare strategies with each other, not with zero.
+ strategy  mean_vs_best_s  regret_mean_s  regret_p90_s  prob_best  used_by
+M26 | S25            0.00           7.40         17.17       0.13        0
+M29 | S22            0.03           7.43         18.37       0.10        0
+S26 | M25            0.18           7.58         17.78       0.01        0
+S29 | M22            0.63           8.03         19.23       0.01        0
+S23 | M28            0.94           8.34         19.34       0.01        0
+M23 | S28            1.17           8.57         22.16       0.09        0
+M32 | S19            1.26           8.67         20.53       0.07        0
+H29 | S22            1.83           9.23         19.29       0.05        0
+
+Strategies actually run by finishers (15 drivers; 2 more ignored for a stint under 5 laps, which points to an incident), with their model rank:
+ strategy  used_by  rank  regret_mean_s  regret_p90_s
+H36 | M15        2    54          15.44         30.09
+M37 | H14        2   141          17.98         33.39
+M27 | H24        1    24          11.91         22.92
+H26 | M25        1    20          11.71         22.25
+H28 | M23        1    19          11.60         23.82
+M21 | H30        1    33          13.38         26.31
+M29 | H22        1    27          12.27         22.79
+M19 | H32        1    41          14.72         28.55
+M20 | H31        1    36          14.00         27.51
+M18 | H33        1    57          15.55         30.04
+H38 | M13        1   109          17.47         33.84
+H39 | M12        1   178          18.64         35.90
+H40 | M11        1   261          19.92         38.22
+
+Best real strategy (H28 | M23) has mean regret 11.6 s, against 7.4 s for the model's best (M26 | S25).
+No finisher ran a soft-tyre strategy here.
+
+SENSITIVITY: how the recommendation depends on the assumed soft advantage (medium assumed half as large; same random draws throughout):
+ soft_adv_s      best  best_uses_soft best_real  real_gap_s
+        0.0 H29 | M22           False H28 | M23        0.14
+        0.1 H29 | M22           False H28 | M23        0.09
+        0.2 H29 | M22           False H28 | M23        0.04
+        0.3 H29 | S22            True H28 | M23        0.07
+        0.4 M29 | S22            True H28 | M23        1.81
+        0.5 M26 | S25            True H28 | M23        4.11
+        0.6 M26 | S25            True H26 | M25        6.56
+        0.8 M26 | S25            True H26 | M25       11.26
+The model's best plan first uses softs at an assumed advantage of 0.3 s.
+
+SENSITIVITY: how much faster would tyres have to wear (x the model's prediction) for the strategies teams ran to be optimal? (soft advantage drawn from the assumed range)
+ deg_scale            best  best_stops best_real  real_stops  real_gap_s
+      0.75       M26 | S25           1 H26 | M25           1        6.19
+      1.00       M26 | S25           1 H28 | M23           1        4.20
+      1.25       M29 | S22           1 H28 | M23           1        2.32
+      1.50       H29 | S22           1 H28 | M23           1        0.83
+      2.00 M20 | S15 | S16           2 H28 | M23           1        1.31
+
+JOINT SENSITIVITY: gap (s) between the model's best plan and the best plan teams ran, for each soft advantage (rows) and degradation multiplier (columns). Small = teams' choices are optimal under those assumptions.
+deg_scale   0.75  1.00  1.25  1.50  2.00  2.50
+soft_adv_s                                    
+0.0          0.1   0.1   0.2   0.2   0.6   6.1
+0.1          0.1   0.1   0.1   0.2   0.2   5.6
+0.2          0.0   0.0   0.1   0.1   0.2   5.2
+0.3          1.4   0.1   0.0   0.1   0.1   4.8
+0.4          3.7   1.8   0.4   0.0   0.1   4.4
+0.5          6.1   4.1   2.3   0.6   1.2   4.2
+0.6          8.4   6.6   4.6   2.7   3.9   6.2
+Smallest gap: 0.00 s at soft advantage 0.2 s and degradation x0.75 (model's best there: H29 | M22).
+Cells within 0.5 s: (0.0, x0.75), (0.0, x1.0), (0.0, x1.25), (0.0, x1.5), (0.1, x0.75), (0.1, x1.0), (0.1, x1.25), (0.1, x1.5), (0.1, x2.0), (0.2, x0.75), (0.2, x1.0), (0.2, x1.25), (0.2, x1.5), (0.2, x2.0), (0.3, x1.0), (0.3, x1.25), (0.3, x1.5), (0.3, x2.0), (0.4, x1.25), (0.4, x1.5), (0.4, x2.0)
