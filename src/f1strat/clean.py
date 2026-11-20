@@ -26,6 +26,10 @@ def flag_laps(df: pd.DataFrame, slow_threshold: float = 1.07,
     by default. The race *best* ("best") breaks on races like Monaco 2024, where
     everyone cruised to save tyres and ~half the laps looked slow against one
     quick lap, even though that is simply the race pace.
+
+    A lap whose stint has no tyre age (``TyreLife`` NaN, e.g. a stint row missing
+    ``tyre_age_at_start``) is excluded as ``missing_tyre_life``: NaN wear would
+    otherwise reach the model likelihood and silently break sampling.
     """
     if slow_reference not in ("median", "best"):
         raise ValueError("slow_reference must be 'median' or 'best'")
@@ -44,17 +48,25 @@ def flag_laps(df: pd.DataFrame, slow_threshold: float = 1.07,
         deleted = pd.Series(False, index=df.index)
     compound = df["Compound"].fillna("UNKNOWN").astype(str).str.upper()
 
+    # A matched stint with a missing tyre age gives TyreLife NaN; that lap must never
+    # reach the model, where wear = TyreLife - 1 would be NaN.
+    if "TyreLife" in df:
+        tyre_life_na = df["TyreLife"].isna()
+    else:
+        tyre_life_na = pd.Series(False, index=df.index)
+
     conditions = [
         df["LapTimeS"].isna(),
         df["LapNumber"] == 1,
         df["InLap"],
         df["OutLap"],
         ~compound.isin(DRY_COMPOUNDS),
+        tyre_life_na,
         df["non_green"],
         deleted,
     ]
     reasons = ["missing_time", "lap_one", "in_lap", "out_lap",
-               "non_dry_compound", "non_green", "deleted"]
+               "non_dry_compound", "missing_tyre_life", "non_green", "deleted"]
     df["exclude_reason"] = np.select(conditions, reasons, default="ok")
 
     # Slow-lap test against a per-race reference built from otherwise usable laps.

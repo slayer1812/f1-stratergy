@@ -121,6 +121,28 @@ def season_degradation(idata, data: dict, truth: dict | None = None) -> None:
             real = np.exp(np.log(truth["deg"][data["season_of_race"] == si]).mean(0))
             line += "   realised: " + " ".join(f"{v:.3f}" for v in real)
         print(line)
+    # Circuit x season degradation
+    if "deg_circuit_season" in idata["posterior"]:
+        cs = flat(idata, "deg_circuit_season")           # (samples, n_circuit, n_season, 3)
+        cs_mean, (cs_lo, cs_hi) = cs.mean(0), np.percentile(cs, [5, 95], axis=0)
+        print("\nDegradation by circuit x season (posterior mean [5%, 95%]), s per lap of wear:")
+        # circuit_names is one entry per race; unique names in first-appearance
+        # order match the circuit indices 0..n_circuit-1 of deg_circuit_season.
+        unique_circuits = list(dict.fromkeys(data["circuit_names"]))
+        for ci, circ in enumerate(unique_circuits):
+            for si, year in enumerate(data["season_labels"]):
+                parts = [f"{c} {cs_mean[ci, si, i]:.3f} [{cs_lo[ci, si, i]:.3f}, {cs_hi[ci, si, i]:.3f}]"
+                         for i, c in enumerate(COMPOUNDS)]
+                line = f"  {circ} {year}: " + " | ".join(parts)
+                if truth is not None and "circuit_season_eff" in truth:
+                    real = np.exp(
+                        np.log(truth["deg_global"])
+                        + truth["circuit_eff"][ci]
+                        + truth["season_eff"][si]
+                        + truth["circuit_season_eff"][ci, si]
+                    )
+                    line += "   realised: " + " ".join(f"{v:.3f}" for v in real)
+                print(line)
 
 
 def recovery_check(idata, data: dict, truth: dict) -> None:
@@ -154,6 +176,19 @@ def recovery_check(idata, data: dict, truth: dict) -> None:
         inside = "inside" if lo_g[i] <= realised[i] <= hi_g[i] else "OUTSIDE"
         print(f"    {comp:<7}{gd[:, i].mean():.3f} [{lo_g[i]:.3f}, {hi_g[i]:.3f}] | "
               f"{truth['deg_global'][i]:.3f} | {realised[i]:.3f}  -> realised value {inside} the interval")
+    # Circuit x season interaction recovery
+    if "circuit_season_eff" in truth and "tau_circuit_season" in idata["posterior"]:
+        # circuit_season_z is stored 1-D of length n_circuit * n_season (circuit-major,
+        # like circuit_season_of_race), so give each sample (n_circuit, n_season) shape.
+        cs_post = flat(idata, "circuit_season_z").reshape(-1, data["n_circuit"], data["n_season"])
+        cs_true = truth["circuit_season_eff"]
+        lo_cs, hi_cs = np.percentile(cs_post, [5, 95], axis=0)
+        covered = ((cs_true >= lo_cs) & (cs_true <= hi_cs)).mean()
+        rmse_cs = np.sqrt(((cs_post.mean(0) - cs_true) ** 2).mean())
+        print(f"  circuit x season interaction: truth inside 90% interval for {covered:.0%} of circuit-season pairs")
+        print(f"  circuit x season interaction RMSE: {rmse_cs:.3f}")
+        tau_cs = flat(idata, "tau_circuit_season")
+        print(f"  tau_circuit_season: posterior mean {tau_cs.mean():.3f} [5%, 95%] = [{np.percentile(tau_cs, 5):.3f}, {np.percentile(tau_cs, 95):.3f}]")
 
 
 def export_posterior(idata, data: dict, path: Path, max_draws: int = 1000) -> None:
@@ -161,13 +196,18 @@ def export_posterior(idata, data: dict, path: Path, max_draws: int = 1000) -> No
     n = flat(idata, "tau_race").shape[0]
     pick = np.linspace(0, n - 1, min(n, max_draws)).round().astype(int)
     names = {int(i): str(nm) for i, nm in zip(data["circuit_of_race"], data["circuit_names"])}
-    np.savez_compressed(
-        path, mu_log_deg=np.log(flat(idata, "deg_global")[pick]),
+    save_dict = dict(
+        mu_log_deg=np.log(flat(idata, "deg_global")[pick]),
         tau_circuit=flat(idata, "tau_circuit")[pick], tau_season=flat(idata, "tau_season")[pick],
         tau_race=flat(idata, "tau_race")[pick], tau_rc=flat(idata, "tau_rc")[pick],
         circuit_z=flat(idata, "circuit_z")[pick], season_z=flat(idata, "season_z")[pick],
         circuit_names=np.array([names[i] for i in range(data["n_circuit"])]),
         season_labels=np.array(data["season_labels"], dtype=int))
+    # Add circuit x season interaction if present
+    if "tau_circuit_season" in idata["posterior"]:
+        save_dict["tau_circuit_season"] = flat(idata, "tau_circuit_season")[pick]
+        save_dict["circuit_season_z"] = flat(idata, "circuit_season_z")[pick]
+    np.savez_compressed(path, **save_dict)
 
 
 def plot(idata, draws: np.ndarray, out: Path, prior: tuple[float, float], data: dict) -> None:

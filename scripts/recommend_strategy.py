@@ -90,6 +90,10 @@ def main() -> None:
         r = rates_df[(rates_df["Location"] == args.circuit) & (rates_df["kind"] == kind)]
         if len(r):
             rates[kind] = (float(r["shrunk_rate"].iloc[0]), float(r["mean_laps"].iloc[0]))
+    missing_rates = [k for k in ("SC", "VSC") if k not in rates]
+    if missing_rates and not args.replay:
+        say(f"WARNING: no {'/'.join(missing_rates)} rate measured for {args.circuit} in "
+            "neutralisation_rates.csv; the simulation treats it as always green (rate 0).")
 
     a = Assumptions(soft_adv=tuple(args.soft_adv), medium_adv=tuple(args.medium_adv))
     post = Posterior.load(args.posterior)

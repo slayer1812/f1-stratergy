@@ -53,6 +53,9 @@ class Posterior:
     tau_rc: np.ndarray
     circuit_z: np.ndarray             # (S, n_circuit)
     season_z: np.ndarray              # (S, n_season)
+    # Circuit x season interaction (optional, added in v0.3+)
+    tau_circuit_season: np.ndarray | None = None
+    circuit_season_z: np.ndarray | None = None  # (S, n_circuit_season)
     circuit_names: list[str] = field(default_factory=list)
     season_labels: list[int] = field(default_factory=list)
 
@@ -60,7 +63,10 @@ class Posterior:
     def load(cls, path) -> "Posterior":
         d = np.load(path)
         return cls(d["mu_log_deg"], d["tau_circuit"], d["tau_season"], d["tau_race"], d["tau_rc"],
-                   d["circuit_z"], d["season_z"], [str(x) for x in d["circuit_names"]],
+                   d["circuit_z"], d["season_z"],
+                   d["tau_circuit_season"] if "tau_circuit_season" in d else None,
+                   d["circuit_season_z"] if "circuit_season_z" in d else None,
+                   [str(x) for x in d["circuit_names"]],
                    [int(x) for x in d["season_labels"]])
 
     def sample_deg(self, n: int, rng: np.random.Generator, circuit: str | None = None,
@@ -76,9 +82,19 @@ class Posterior:
             s = self.tau_season[i] * self.season_z[i, self.season_labels.index(season)]
         else:
             s = self.tau_season[i] * rng.normal(size=n)
+        # Circuit x season interaction
+        cs = 0.0
+        if self.tau_circuit_season is not None and self.circuit_season_z is not None:
+            if circuit in self.circuit_names and season in self.season_labels:
+                ci = self.circuit_names.index(circuit)
+                si = self.season_labels.index(season)
+                cs_idx = ci * len(self.season_labels) + si
+                cs = self.tau_circuit_season[i] * self.circuit_season_z[i, cs_idx]
+            else:
+                cs = self.tau_circuit_season[i] * rng.normal(size=n)
         race = self.tau_race[i] * rng.normal(size=n)
         rc = self.tau_rc[i, None] * rng.normal(size=(n, 3))
-        return np.exp(self.mu_log_deg[i] + (c + s + race)[:, None] + rc)
+        return np.exp(self.mu_log_deg[i] + (c + s + cs + race)[:, None] + rc)
 
 
 def sample_offsets(n: int, rng: np.random.Generator, a: Assumptions) -> np.ndarray:

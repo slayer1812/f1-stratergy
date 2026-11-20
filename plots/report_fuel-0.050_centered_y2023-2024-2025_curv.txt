@@ -1,0 +1,186 @@
+61093 laps | 66 races | 24 circuits | 3 seasons | 1274 driver-races | 3130 stints
+  2023 Bahrain Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Saudi Arabian Grand Prix      compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Australian Grand Prix         compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Azerbaijan Grand Prix         compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Miami Grand Prix              compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Monaco Grand Prix             compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Spanish Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Canadian Grand Prix           compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Austrian Grand Prix           compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 British Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Hungarian Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Belgian Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Dutch Grand Prix              compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Italian Grand Prix            compounds: ['MEDIUM', 'HARD']
+  2023 Singapore Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Japanese Grand Prix           compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Qatar Grand Prix              compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 United States Grand Prix      compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Mexico City Grand Prix        compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 São Paulo Grand Prix          compounds: ['SOFT', 'MEDIUM']
+  2023 Las Vegas Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2023 Abu Dhabi Grand Prix          compounds: ['MEDIUM', 'HARD']
+  2024 Bahrain Grand Prix            compounds: ['SOFT', 'HARD']
+  2024 Saudi Arabian Grand Prix      compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Australian Grand Prix         compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Japanese Grand Prix           compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Chinese Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Miami Grand Prix              compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Emilia Romagna Grand Prix     compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Monaco Grand Prix             compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Spanish Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Austrian Grand Prix           compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 British Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Hungarian Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Belgian Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Dutch Grand Prix              compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Italian Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Azerbaijan Grand Prix         compounds: ['MEDIUM', 'HARD']
+  2024 Singapore Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 United States Grand Prix      compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Mexico City Grand Prix        compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Las Vegas Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Qatar Grand Prix              compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2024 Abu Dhabi Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 Chinese Grand Prix            compounds: ['MEDIUM', 'HARD']
+  2025 Japanese Grand Prix           compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 Bahrain Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 Saudi Arabian Grand Prix      compounds: ['MEDIUM', 'HARD']
+  2025 Miami Grand Prix              compounds: ['MEDIUM', 'HARD']
+  2025 Emilia Romagna Grand Prix     compounds: ['MEDIUM', 'HARD']
+  2025 Monaco Grand Prix             compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 Spanish Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 Canadian Grand Prix           compounds: ['MEDIUM', 'HARD']
+  2025 Austrian Grand Prix           compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 Belgian Grand Prix            compounds: ['MEDIUM', 'HARD']
+  2025 Hungarian Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 Dutch Grand Prix              compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 Italian Grand Prix            compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 Azerbaijan Grand Prix         compounds: ['MEDIUM', 'HARD']
+  2025 Singapore Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 United States Grand Prix      compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 Mexico City Grand Prix        compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 São Paulo Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 Las Vegas Grand Prix          compounds: ['MEDIUM', 'HARD']
+  2025 Qatar Grand Prix              compounds: ['SOFT', 'MEDIUM', 'HARD']
+  2025 Abu Dhabi Grand Prix          compounds: ['SOFT', 'MEDIUM', 'HARD']
+
+Building the model. The FIRST run compiles it (can take several minutes) before any sampling progress appears.
+Saved data\processed\trace_fuel-0.050_centered_y2023-2024-2025_curv.nc
+Saved data\processed\posterior_fuel-0.050_centered_y2023-2024-2025_curv.npz  (input for scripts/recommend_strategy.py)
+
+Diagnostics: divergences = 0 | max R-hat = 1.025 | min ESS = 147
+  WARNING: sampling problems. Do not trust the numbers below until this is fixed.
+
+Parameters (posterior mean, 94% interval):
+                   mean        sd        q3%      q97%  r_hat   ess
+name                                                               
+mu_fuel        -0.06177  0.002403   -0.06642  -0.05718  1.005 627.3
+sd_fuel         0.01958  0.001824    0.01645   0.02326  1.003  1279
+off_soft_mu      -0.207   0.05388    -0.3081   -0.1059  1.001  3291
+off_med_mu      -0.1454   0.03822    -0.2182  -0.07524      1  1925
+sd_off           0.2684   0.02813     0.2184    0.3246  1.002  2933
+log_deg_hard     -3.214    0.1763     -3.556    -2.883  1.003 309.8
+inc_med          0.2422   0.07686    0.09585     0.387  1.006 866.4
+inc_soft         0.2282   0.09491    0.04994    0.4059  1.004  1234
+tau_circuit      0.3349    0.1037     0.1057    0.5263  1.025 147.5
+tau_season       0.2003    0.1306    0.02991    0.5102  1.006 728.8
+tau_race         0.2222    0.1166     0.0169     0.427   1.02 150.2
+tau_rc           0.4321   0.03768      0.367    0.5081  1.001  1863
+sd_driver         0.592   0.01357     0.5669    0.6176      1  7031
+sd_stint         0.2836   0.00627      0.272    0.2956  1.001  3401
+sigma            0.2875  0.001443     0.2848    0.2902  1.001  7477
+nu                 2.01  0.008746          2     2.031      1  7645
+curv_mu       0.0001181 7.112e-05 -1.769e-05 0.0002525  1.004 804.2
+sd_curv       0.0005665  5.67e-05  0.0004704 0.0006822      1  2094
+deg_global[0]    0.0655   0.01298    0.04481   0.09178  1.002 382.5
+deg_global[1]   0.05202  0.009694     0.0364   0.07113  1.006 362.1
+deg_global[2]   0.04083  0.007656    0.02856   0.05597  1.004 319.2
+
+Global degradation (s per lap of wear):  mean [5%, 95%]
+  SOFT   0.065  [0.047, 0.086]
+  MEDIUM 0.052  [0.039, 0.068]
+  HARD   0.041  [0.030, 0.053]
+  soft minus hard: 0.025  [0.014, 0.037]  <- identified from the data; the absolute level depends on the fuel prior
+
+Global degradation by season (posterior mean [5%, 95%]), s per lap of wear:
+  2023: SOFT 0.064 [0.050, 0.079] | MEDIUM 0.050 [0.041, 0.061] | HARD 0.040 [0.032, 0.048]
+  2024: SOFT 0.073 [0.057, 0.092] | MEDIUM 0.058 [0.046, 0.072] | HARD 0.046 [0.037, 0.057]
+  2025: SOFT 0.058 [0.046, 0.072] | MEDIUM 0.046 [0.037, 0.057] | HARD 0.036 [0.029, 0.045]
+
+Degradation by circuit x season (posterior mean [5%, 95%]), s per lap of wear:
+  Sakhir 2023: SOFT 0.136 [0.079, 0.207] | MEDIUM 0.108 [0.063, 0.166] | HARD 0.085 [0.050, 0.129]
+  Sakhir 2024: SOFT 0.142 [0.084, 0.217] | MEDIUM 0.113 [0.066, 0.175] | HARD 0.089 [0.052, 0.135]
+  Sakhir 2025: SOFT 0.127 [0.075, 0.192] | MEDIUM 0.101 [0.060, 0.153] | HARD 0.079 [0.047, 0.119]
+  Jeddah 2023: SOFT 0.036 [0.019, 0.059] | MEDIUM 0.029 [0.015, 0.047] | HARD 0.023 [0.012, 0.036]
+  Jeddah 2024: SOFT 0.054 [0.033, 0.081] | MEDIUM 0.043 [0.026, 0.064] | HARD 0.033 [0.021, 0.050]
+  Jeddah 2025: SOFT 0.046 [0.028, 0.072] | MEDIUM 0.037 [0.022, 0.056] | HARD 0.029 [0.018, 0.044]
+  Melbourne 2023: SOFT 0.058 [0.035, 0.090] | MEDIUM 0.046 [0.028, 0.071] | HARD 0.036 [0.022, 0.055]
+  Melbourne 2024: SOFT 0.069 [0.042, 0.106] | MEDIUM 0.055 [0.034, 0.084] | HARD 0.043 [0.027, 0.066]
+  Melbourne 2025: SOFT 0.057 [0.029, 0.098] | MEDIUM 0.046 [0.023, 0.077] | HARD 0.036 [0.018, 0.061]
+  Baku 2023: SOFT 0.050 [0.029, 0.078] | MEDIUM 0.040 [0.023, 0.061] | HARD 0.031 [0.018, 0.048]
+  Baku 2024: SOFT 0.056 [0.033, 0.086] | MEDIUM 0.045 [0.027, 0.068] | HARD 0.035 [0.021, 0.053]
+  Baku 2025: SOFT 0.040 [0.024, 0.063] | MEDIUM 0.032 [0.019, 0.049] | HARD 0.025 [0.015, 0.038]
+  Miami 2023: SOFT 0.038 [0.022, 0.059] | MEDIUM 0.030 [0.018, 0.047] | HARD 0.024 [0.014, 0.037]
+  Miami 2024: SOFT 0.043 [0.025, 0.067] | MEDIUM 0.034 [0.020, 0.053] | HARD 0.027 [0.016, 0.041]
+  Miami 2025: SOFT 0.040 [0.024, 0.063] | MEDIUM 0.032 [0.020, 0.049] | HARD 0.025 [0.015, 0.039]
+  Monte Carlo 2023: SOFT 0.056 [0.036, 0.080] | MEDIUM 0.044 [0.029, 0.064] | HARD 0.035 [0.022, 0.050]
+  Monte Carlo 2024: SOFT 0.063 [0.041, 0.093] | MEDIUM 0.050 [0.033, 0.074] | HARD 0.039 [0.025, 0.057]
+  Monte Carlo 2025: SOFT 0.049 [0.031, 0.073] | MEDIUM 0.039 [0.025, 0.057] | HARD 0.030 [0.019, 0.045]
+  Catalunya 2023: SOFT 0.076 [0.049, 0.109] | MEDIUM 0.060 [0.039, 0.087] | HARD 0.047 [0.031, 0.068]
+  Catalunya 2024: SOFT 0.096 [0.062, 0.140] | MEDIUM 0.076 [0.049, 0.111] | HARD 0.060 [0.039, 0.087]
+  Catalunya 2025: SOFT 0.076 [0.049, 0.112] | MEDIUM 0.061 [0.039, 0.089] | HARD 0.048 [0.031, 0.070]
+  Montreal 2023: SOFT 0.045 [0.026, 0.070] | MEDIUM 0.035 [0.021, 0.055] | HARD 0.028 [0.016, 0.043]
+  Montreal 2024: SOFT 0.062 [0.031, 0.107] | MEDIUM 0.049 [0.025, 0.084] | HARD 0.038 [0.020, 0.066]
+  Montreal 2025: SOFT 0.048 [0.029, 0.074] | MEDIUM 0.038 [0.023, 0.058] | HARD 0.030 [0.019, 0.045]
+  Spielberg 2023: SOFT 0.078 [0.049, 0.116] | MEDIUM 0.062 [0.040, 0.091] | HARD 0.049 [0.031, 0.071]
+  Spielberg 2024: SOFT 0.090 [0.057, 0.133] | MEDIUM 0.071 [0.046, 0.105] | HARD 0.056 [0.036, 0.082]
+  Spielberg 2025: SOFT 0.070 [0.045, 0.102] | MEDIUM 0.056 [0.036, 0.081] | HARD 0.044 [0.028, 0.064]
+  Silverstone 2023: SOFT 0.050 [0.029, 0.076] | MEDIUM 0.040 [0.023, 0.060] | HARD 0.031 [0.018, 0.047]
+  Silverstone 2024: SOFT 0.077 [0.047, 0.117] | MEDIUM 0.061 [0.037, 0.092] | HARD 0.048 [0.029, 0.072]
+  Silverstone 2025: SOFT 0.056 [0.029, 0.094] | MEDIUM 0.044 [0.023, 0.074] | HARD 0.035 [0.018, 0.059]
+  Hungaroring 2023: SOFT 0.070 [0.045, 0.102] | MEDIUM 0.056 [0.036, 0.081] | HARD 0.044 [0.028, 0.063]
+  Hungaroring 2024: SOFT 0.080 [0.050, 0.116] | MEDIUM 0.063 [0.041, 0.092] | HARD 0.050 [0.032, 0.072]
+  Hungaroring 2025: SOFT 0.065 [0.042, 0.097] | MEDIUM 0.052 [0.034, 0.076] | HARD 0.041 [0.026, 0.060]
+  Spa-Francorchamps 2023: SOFT 0.139 [0.071, 0.235] | MEDIUM 0.110 [0.057, 0.184] | HARD 0.087 [0.045, 0.146]
+  Spa-Francorchamps 2024: SOFT 0.109 [0.066, 0.165] | MEDIUM 0.087 [0.053, 0.130] | HARD 0.068 [0.041, 0.102]
+  Spa-Francorchamps 2025: SOFT 0.072 [0.035, 0.119] | MEDIUM 0.057 [0.028, 0.094] | HARD 0.045 [0.022, 0.074]
+  Zandvoort 2023: SOFT 0.042 [0.026, 0.064] | MEDIUM 0.034 [0.020, 0.051] | HARD 0.026 [0.016, 0.040]
+  Zandvoort 2024: SOFT 0.058 [0.037, 0.085] | MEDIUM 0.046 [0.030, 0.067] | HARD 0.036 [0.023, 0.053]
+  Zandvoort 2025: SOFT 0.046 [0.029, 0.069] | MEDIUM 0.037 [0.023, 0.055] | HARD 0.029 [0.018, 0.043]
+  Monza 2023: SOFT 0.067 [0.041, 0.104] | MEDIUM 0.053 [0.033, 0.082] | HARD 0.042 [0.026, 0.064]
+  Monza 2024: SOFT 0.069 [0.042, 0.104] | MEDIUM 0.055 [0.034, 0.081] | HARD 0.043 [0.027, 0.063]
+  Monza 2025: SOFT 0.046 [0.027, 0.071] | MEDIUM 0.037 [0.022, 0.056] | HARD 0.029 [0.017, 0.044]
+  Singapore 2023: SOFT 0.051 [0.032, 0.076] | MEDIUM 0.041 [0.025, 0.060] | HARD 0.032 [0.020, 0.047]
+  Singapore 2024: SOFT 0.064 [0.041, 0.093] | MEDIUM 0.051 [0.033, 0.074] | HARD 0.040 [0.026, 0.058]
+  Singapore 2025: SOFT 0.055 [0.035, 0.081] | MEDIUM 0.044 [0.029, 0.064] | HARD 0.034 [0.022, 0.050]
+  Suzuka 2023: SOFT 0.107 [0.065, 0.160] | MEDIUM 0.085 [0.053, 0.127] | HARD 0.067 [0.041, 0.099]
+  Suzuka 2024: SOFT 0.124 [0.076, 0.186] | MEDIUM 0.099 [0.061, 0.147] | HARD 0.077 [0.047, 0.115]
+  Suzuka 2025: SOFT 0.079 [0.049, 0.119] | MEDIUM 0.063 [0.040, 0.094] | HARD 0.049 [0.031, 0.074]
+  Lusail 2023: SOFT 0.049 [0.030, 0.075] | MEDIUM 0.039 [0.024, 0.058] | HARD 0.030 [0.019, 0.046]
+  Lusail 2024: SOFT 0.052 [0.032, 0.078] | MEDIUM 0.041 [0.025, 0.062] | HARD 0.032 [0.020, 0.049]
+  Lusail 2025: SOFT 0.044 [0.027, 0.066] | MEDIUM 0.035 [0.022, 0.052] | HARD 0.027 [0.017, 0.041]
+  Austin 2023: SOFT 0.084 [0.049, 0.133] | MEDIUM 0.067 [0.040, 0.104] | HARD 0.052 [0.031, 0.082]
+  Austin 2024: SOFT 0.070 [0.041, 0.106] | MEDIUM 0.055 [0.033, 0.084] | HARD 0.043 [0.026, 0.065]
+  Austin 2025: SOFT 0.058 [0.036, 0.085] | MEDIUM 0.046 [0.029, 0.067] | HARD 0.036 [0.023, 0.053]
+  Mexico City 2023: SOFT 0.067 [0.042, 0.098] | MEDIUM 0.053 [0.034, 0.078] | HARD 0.042 [0.027, 0.061]
+  Mexico City 2024: SOFT 0.071 [0.044, 0.106] | MEDIUM 0.057 [0.035, 0.084] | HARD 0.044 [0.028, 0.065]
+  Mexico City 2025: SOFT 0.060 [0.039, 0.088] | MEDIUM 0.048 [0.031, 0.070] | HARD 0.037 [0.024, 0.054]
+  Interlagos 2023: SOFT 0.073 [0.045, 0.109] | MEDIUM 0.058 [0.037, 0.086] | HARD 0.046 [0.029, 0.068]
+  Interlagos 2024: SOFT 0.089 [0.046, 0.146] | MEDIUM 0.070 [0.037, 0.116] | HARD 0.055 [0.029, 0.092]
+  Interlagos 2025: SOFT 0.075 [0.047, 0.111] | MEDIUM 0.060 [0.038, 0.088] | HARD 0.047 [0.029, 0.069]
+  Las Vegas 2023: SOFT 0.056 [0.033, 0.085] | MEDIUM 0.044 [0.027, 0.067] | HARD 0.035 [0.021, 0.052]
+  Las Vegas 2024: SOFT 0.086 [0.051, 0.138] | MEDIUM 0.069 [0.041, 0.107] | HARD 0.054 [0.032, 0.084]
+  Las Vegas 2025: SOFT 0.050 [0.029, 0.078] | MEDIUM 0.040 [0.024, 0.061] | HARD 0.031 [0.018, 0.048]
+  Yas Marina Circuit 2023: SOFT 0.089 [0.055, 0.135] | MEDIUM 0.071 [0.044, 0.106] | HARD 0.055 [0.035, 0.083]
+  Yas Marina Circuit 2024: SOFT 0.097 [0.062, 0.141] | MEDIUM 0.077 [0.050, 0.111] | HARD 0.060 [0.039, 0.088]
+  Yas Marina Circuit 2025: SOFT 0.078 [0.049, 0.114] | MEDIUM 0.062 [0.039, 0.090] | HARD 0.048 [0.031, 0.071]
+  Shanghai 2023: SOFT 0.092 [0.047, 0.157] | MEDIUM 0.073 [0.037, 0.124] | HARD 0.058 [0.029, 0.098]
+  Shanghai 2024: SOFT 0.126 [0.072, 0.193] | MEDIUM 0.100 [0.057, 0.153] | HARD 0.078 [0.045, 0.121]
+  Shanghai 2025: SOFT 0.081 [0.048, 0.127] | MEDIUM 0.065 [0.039, 0.100] | HARD 0.051 [0.031, 0.078]
+  Imola 2023: SOFT 0.066 [0.035, 0.111] | MEDIUM 0.052 [0.028, 0.087] | HARD 0.041 [0.022, 0.068]
+  Imola 2024: SOFT 0.073 [0.045, 0.110] | MEDIUM 0.058 [0.036, 0.086] | HARD 0.046 [0.029, 0.067]
+  Imola 2025: SOFT 0.059 [0.037, 0.089] | MEDIUM 0.047 [0.030, 0.070] | HARD 0.037 [0.023, 0.055]
+
+Saved plots\bayes_fuel-0.050_centered_y2023-2024-2025_curv.png and plots\report_fuel-0.050_centered_y2023-2024-2025_curv.txt

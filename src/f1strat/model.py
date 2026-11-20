@@ -8,13 +8,14 @@ Per lap i, in race r (at circuit k, in season y), on compound c, in driver-stint
              + deg[r, c] * wear                      wear = tyre life - 1
              + Student-t noise
 
-    log deg[r, c] = mu[c] + circuit[k] + season[y] + race[r] + race_compound[r, c]
+    log deg[r, c] = mu[c] + circuit[k] + season[y] + circuit_season[k, y] + race[r] + race_compound[r, c]
 
 Design choices (state them in the write-up):
 * deg > 0 by construction (log scale). Compound means are ordered soft >= medium >= hard.
-* The same circuit recurs every season, so a circuit effect (shared across seasons) and a
-  season effect (shared across circuits) can be told apart. Without both, a difference
-  between six races in 2023 and six in 2025 cannot be assigned to either cause.
+* The same circuit recurs every season, so a circuit effect (shared across seasons), a
+  season effect (shared across circuits), and a circuit×season interaction can be told
+  apart. Without the interaction, a change in tyre wear at one circuit between seasons
+  is forced into the main season effect, biasing other circuits (the Catalunya 2025 failure).
 * fuel[r] is partially pooled around an informative prior; on real data the posterior
   barely moved when the prior mean changed from -0.04 to -0.06 (prior sensitivity check).
 * Stint intercepts absorb traffic and engine-mode effects shared by all laps in a stint.
@@ -52,12 +53,16 @@ def simulate_laps(n_races: int = 6, n_drivers: int = 14, seed: int = 0,
     n_total = len(specs)
     circuit_eff = rng.normal(0.0, 0.35, n_circuits)
     season_eff = rng.normal(0.0, 0.3, len(years)) if len(years) > 1 else np.zeros(1)
+    # Circuit x season interaction
+    cs_eff = rng.normal(0.0, 0.2, (n_circuits, len(years))) if len(years) > 1 else np.zeros((n_circuits, 1))
     circ_of = np.array([k for _, k in specs])
     seas_of = np.array([years.index(y) for y, _ in specs])
     fuel = rng.normal(-0.05, 0.015, n_total)
     race_eff = rng.normal(0.0, 0.15, n_total)
     deg = np.exp(np.log(deg_global)[None, :] + circuit_eff[circ_of][:, None]
-                 + season_eff[seas_of][:, None] + race_eff[:, None]
+                 + season_eff[seas_of][:, None]
+                 + cs_eff[circ_of, seas_of][:, None]
+                 + race_eff[:, None]
                  + rng.normal(0, 0.2, (n_total, 3)))
     off_rc = offsets[None, :] + rng.normal(0, 0.15, (n_total, 3))   # race-level pace differences
     off_rc[:, 2] = 0.0                                              # HARD is the reference
@@ -94,6 +99,7 @@ def simulate_laps(n_races: int = 6, n_drivers: int = 14, seed: int = 0,
                                      TotalLaps=total, is_clean=True))
     truth = {"fuel": fuel, "deg": deg, "deg_global": deg_global, "offsets": offsets,
              "off_rc": off_rc, "circuit_eff": circuit_eff, "season_eff": season_eff,
+             "circuit_season_eff": cs_eff,
              "race_keys": [(y, k + 1) for y, k in specs], "years": years, "evo_amp": evo_amp}
     return pd.DataFrame(rows), truth
 
@@ -155,6 +161,12 @@ def prepare_model_data(laps: pd.DataFrame, years: list[int] | None = None,
     circuit_of_race = pd.factorize(pd.Series(circuit_names))[0]
     season_labels = sorted({k[0] for k in keys})
     season_of_race = np.array([season_labels.index(k[0]) for k in keys])
+    # Circuit x season interaction index for each race
+    circuit_season_of_race = circuit_of_race * len(season_labels) + season_of_race
+    # n_circuit * n_season: every (circuit, season) pair gets its own interaction level.
+    # Must be the full product, or circuit_season_z is indexed out of bounds and the
+    # reshape in build_model fails on every multi-season fit.
+    n_circuit_season = (int(circuit_of_race.max()) + 1) * len(season_labels)
     return {"y": y, "lapc": lapc, "lapc2": lapc ** 2, "wear": wear, "race_idx": race_idx,
             "comp_idx": comp_idx,
             "driver_idx": driver_idx, "stint_idx": stint_idx, "n_race": len(keys),
@@ -162,7 +174,8 @@ def prepare_model_data(laps: pd.DataFrame, years: list[int] | None = None,
             "present": present, "race_labels": labels, "race_keys": keys,
             "circuit_of_race": circuit_of_race, "n_circuit": int(circuit_of_race.max()) + 1,
             "circuit_names": circuit_names, "season_of_race": season_of_race,
-            "n_season": len(season_labels), "season_labels": season_labels}
+            "n_season": len(season_labels), "season_labels": season_labels,
+            "circuit_season_of_race": circuit_season_of_race, "n_circuit_season": n_circuit_season}
 
 
 # --------------------------------------------------------------------------- #
@@ -209,14 +222,26 @@ def build_model(data: dict, fuel_mean: float = -0.05, fuel_sd: float = 0.015,
         circuit = pm.Normal("circuit_z", 0, 1, shape=data["n_circuit"])
         tau_season = pm.HalfNormal("tau_season", 0.3)       # season effect, shared across circuits
         season = pm.Normal("season_z", 0, 1, shape=data["n_season"])
+        # Circuit x season interaction: allows each circuit to have its own season trend
+        tau_circuit_season = pm.HalfNormal("tau_circuit_season", 0.25)
+        circuit_season = pm.Normal("circuit_season_z", 0, 1, shape=data["n_circuit_season"])
         tau_race = pm.HalfNormal("tau_race", 0.3)           # what is left for this particular race
         race_z = pm.Normal("race_z", 0, 1, shape=nr)
         tau_rc = pm.HalfNormal("tau_rc", 0.3)
         rc_z = pm.Normal("rc_z", 0, 1, shape=(nr, 3))
         shift = (tau_circuit * circuit[data["circuit_of_race"]]
-                 + tau_season * season[data["season_of_race"]] + tau_race * race_z)
+                 + tau_season * season[data["season_of_race"]]
+                 + tau_circuit_season * circuit_season[data["circuit_season_of_race"]]
+                 + tau_race * race_z)
         deg = pm.Deterministic("deg", pt.exp(mu_log_deg[None, :] + shift[:, None] + tau_rc * rc_z))
         pm.Deterministic("deg_season", pt.exp(mu_log_deg[None, :] + (tau_season * season)[:, None]))
+        # Circuit x season degradation for inspection
+        cs_shift = (tau_circuit * circuit[:, None]
+                    + tau_season * season[None, :]
+                    # pytensor's reshape takes the shape as ONE tuple argument,
+                    # not one argument per dimension.
+                    + tau_circuit_season * circuit_season.reshape((data["n_circuit"], data["n_season"])))
+        pm.Deterministic("deg_circuit_season", pt.exp(mu_log_deg[None, :] + cs_shift[:, :, None]))
 
         # Driver-in-race and driver-stint intercepts.
         sd_driver = pm.HalfNormal("sd_driver", 0.7)

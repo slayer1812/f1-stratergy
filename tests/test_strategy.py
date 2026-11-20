@@ -79,6 +79,7 @@ def make_posterior(tau=0.0, n=300):
     rng = np.random.default_rng(1)
     return Posterior(np.tile(np.log([0.08, 0.06, 0.04]), (n, 1)), np.full(n, tau), np.full(n, tau),
                      np.full(n, tau), np.full(n, tau), rng.normal(size=(n, 2)), rng.normal(size=(n, 2)),
+                     np.full(n, tau), rng.normal(size=(n, 4)),  # tau_circuit_season, circuit_season_z (2 circuits x 2 seasons)
                      ["Baku", "Jeddah"], [2023, 2024])
 
 
@@ -98,10 +99,13 @@ def test_posterior_round_trips_through_npz(tmp_path):
     np.savez_compressed(path, mu_log_deg=post.mu_log_deg, tau_circuit=post.tau_circuit,
                         tau_season=post.tau_season, tau_race=post.tau_race, tau_rc=post.tau_rc,
                         circuit_z=post.circuit_z, season_z=post.season_z,
+                        tau_circuit_season=post.tau_circuit_season, circuit_season_z=post.circuit_season_z,
                         circuit_names=np.array(post.circuit_names), season_labels=np.array(post.season_labels))
     back = Posterior.load(path)
     assert back.circuit_names == ["Baku", "Jeddah"] and back.season_labels == [2023, 2024]
     assert np.allclose(back.circuit_z, post.circuit_z)
+    assert np.allclose(back.tau_circuit_season, post.tau_circuit_season)
+    assert np.allclose(back.circuit_season_z, post.circuit_season_z)
 
 
 def test_offsets_never_make_a_medium_faster_than_a_soft():
