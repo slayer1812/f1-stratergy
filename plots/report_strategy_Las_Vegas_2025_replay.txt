@@ -1,34 +1,34 @@
-Las Vegas 2025: 50 laps | 1009 strategies (7 real ones off the grid) | 500 draws
-Circuit in the fitted model: yes; season 2025 in the fit: no, fresh draw
+Las Vegas 2025: 50 laps | 1009 strategies (7 real ones off the grid) | 1000 draws
+Circuit in the fitted model: yes; season 2025 in the fit: yes
 Pit loss 22.4 +/- 1.6 s | REPLAY: neutralised laps of the real race = [2, 3, 15, 16]
 Assumed fresh-tyre advantage over hard: soft 0.3-0.7 s, medium 0.1-0.4 s   <- NOT identified by the data
 Longest stints allowed (99% quantile of stints actually run): {'HARD': 48, 'MEDIUM': 26, 'SOFT': 36}
 
 Best strategies by expected regret. Regret is measured against the best strategy ON EACH DRAW (hindsight about safety cars), so even the best strategy shows a large mean regret: compare strategies with each other, not with zero.
  strategy  mean_vs_best_s  regret_mean_s  regret_p90_s  prob_best  used_by
-M26 | S24            0.00           8.36         22.86       0.17        0
-S26 | M24            0.32           8.68         22.58       0.06        0
-M23 | S27            0.89           9.25         25.74       0.09        0
-M16 | H34            1.12           9.49         26.05       0.27        1
-S29 | M21            1.21           9.57         25.90       0.00        0
-H26 | S24            1.54           9.90         21.64       0.06        0
-H29 | S21            1.60           9.97         20.91       0.02        0
-S26 | H24            2.14          10.50         22.99       0.00        0
+M26 | S24            0.00           5.30         15.70       0.18        0
+S26 | M24            0.35           5.65         15.83       0.08        0
+M23 | S27            0.52           5.82         16.37       0.09        0
+S29 | M21            0.87           6.17         16.56       0.00        0
+M20 | S30            1.97           7.27         20.41       0.09        0
+M16 | H34            2.27           7.57         19.07       0.28        1
+S32 | M18            2.32           7.62         20.10       0.00        0
+H26 | S24            2.68           7.98         16.15       0.03        0
 
 Strategies actually run by finishers (11 drivers; 4 more ignored for a stint under 5 laps, which points to an incident), with their model rank:
  strategy  used_by  rank  regret_mean_s  regret_p90_s
-M22 | H28        2    24          13.00         25.64
-M16 | H34        1     4           9.49         26.05
-H29 | M21        1    17          12.41         23.97
-M25 | H25        1    18          12.42         23.47
-M27 | H23        1    21          12.62         22.99
-M24 | H26        1    20          12.49         23.74
-H30 | M20        1    23          12.72         24.78
-M21 | H29        1    26          13.43         26.20
-M20 | H30        1    30          13.98         27.43
-M17 | H33        1    44          16.34         32.35
+M22 | H28        2    30          11.94         21.15
+M16 | H34        1     6           7.57         19.07
+M27 | H23        1    22          11.30         20.98
+H29 | M21        1    23          11.31         20.64
+M24 | H26        1    25          11.44         20.68
+M25 | H25        1    24          11.31         20.70
+H30 | M20        1    26          11.60         20.83
+M21 | H29        1    31          12.31         21.89
+M20 | H30        1    36          12.77         22.18
+M17 | H33        1    40          14.62         25.67
 
-Best real strategy (M16 | H34) has mean regret 9.5 s, against 8.4 s for the model's best (M26 | S24).
+Best real strategy (M16 | H34) has mean regret 7.6 s, against 5.3 s for the model's best (M26 | S24).
 No finisher ran a soft-tyre strategy here.
 
 SENSITIVITY: how the recommendation depends on the assumed soft advantage (medium assumed half as large; same random draws throughout):
@@ -38,28 +38,15 @@ SENSITIVITY: how the recommendation depends on the assumed soft advantage (mediu
         0.2 M16 | H34           False M16 | H34        0.00
         0.3 M16 | H34           False M16 | H34        0.00
         0.4 M16 | H34           False M16 | H34        0.00
-        0.5 M26 | S24            True M16 | H34        1.09
-        0.6 M26 | S24            True M16 | H34        3.99
-        0.8 M26 | S24            True M16 | H34        9.79
+        0.5 M26 | S24            True M16 | H34        2.35
+        0.6 M26 | S24            True M16 | H34        5.25
+        0.8 M26 | S24            True M16 | H34       11.05
 The model's best plan first uses softs at an assumed advantage of 0.5 s.
 
 SENSITIVITY: how much faster would tyres have to wear (x the model's prediction) for the strategies teams ran to be optimal? (soft advantage drawn from the assumed range)
- deg_scale            best  best_stops best_real  real_stops  real_gap_s
-      0.75       M26 | S24           1 M16 | H34           1        2.50
-      1.00       M26 | S24           1 M16 | H34           1        1.12
-      1.25       M16 | H34           1 M16 | H34           1        0.00
-      1.50       M16 | H34           1 M16 | H34           1        0.00
-      2.00 H20 | S15 | S15           2 M16 | H34           1        1.80
-
-JOINT SENSITIVITY: gap (s) between the model's best plan and the best plan teams ran, for each soft advantage (rows) and degradation multiplier (columns). Small = teams' choices are optimal under those assumptions.
-deg_scale   0.75  1.00  1.25  1.50  2.00  2.50
-soft_adv_s                                    
-0.0          0.0   0.0   0.0   0.0   0.0   6.5
-0.1          0.0   0.0   0.0   0.0   0.0   6.5
-0.2          0.0   0.0   0.0   0.0   0.0   6.4
-0.3          0.0   0.0   0.0   0.0   0.0   6.0
-0.4          0.0   0.0   0.0   0.0   0.0   5.7
-0.5          2.5   1.1   0.0   0.0   1.6   5.5
-0.6          5.4   4.0   2.6   1.2   4.4   7.2
-Smallest gap: 0.00 s at soft advantage 0.0 s and degradation x0.75 (model's best there: M16 | H34).
-Cells within 0.5 s: (0.0, x0.75), (0.0, x1.0), (0.0, x1.25), (0.0, x1.5), (0.0, x2.0), (0.1, x0.75), (0.1, x1.0), (0.1, x1.25), (0.1, x1.5), (0.1, x2.0), (0.2, x0.75), (0.2, x1.0), (0.2, x1.25), (0.2, x1.5), (0.2, x2.0), (0.3, x0.75), (0.3, x1.0), (0.3, x1.25), (0.3, x1.5), (0.3, x2.0), (0.4, x0.75), (0.4, x1.0), (0.4, x1.25), (0.4, x1.5), (0.4, x2.0), (0.5, x1.25), (0.5, x1.5)
+ deg_scale      best  best_stops best_real  real_stops  real_gap_s
+      0.75 M26 | S24           1 M16 | H34           1        3.36
+      1.00 M26 | S24           1 M16 | H34           1        2.27
+      1.25 M26 | S24           1 M16 | H34           1        1.19
+      1.50 M26 | S24           1 M16 | H34           1        0.11
+      2.00 M16 | H34           1 M16 | H34           1        0.00

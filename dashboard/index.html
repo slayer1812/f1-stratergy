@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>f1strat // High-Performance Strategy & Tyre Dynamics HUD</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Three.js for real-time 3D tyre physics -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <!-- Top Navigation & Global Controls -->
+  <header class="top-nav">
+    <div class="brand-section">
+      <span class="f1-badge">F1</span>
+      <span class="system-title">f1strat // PROBABILISTIC TYRE DYNAMICS & PIT STRATEGY ENGINE</span>
+    </div>
+
+    <div class="controls-section">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Circuit</span>
+        <select id="circuit-select">
+          <option value="Las Vegas" selected>Las Vegas GP</option>
+          <option value="Catalunya">Spanish GP (Catalunya)</option>
+          <option value="Austin">United States GP (COTA)</option>
+          <option value="Spa-Francorchamps">Belgian GP (Spa)</option>
+          <option value="Silverstone">British GP (Silverstone)</option>
+          <option value="Monza">Italian GP (Monza)</option>
+          <option value="Baku">Azerbaijan GP (Baku)</option>
+          <option value="Jeddah">Saudi GP (Jeddah)</option>
+          <option value="Hungaroring">Hungarian GP</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Season</span>
+        <select id="season-select">
+          <option value="2025" selected>2025 (Held-out Test)</option>
+          <option value="2024">2024 Championship</option>
+          <option value="2023">2023 Championship</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Telemetry Car</span>
+        <select id="driver-select">
+          <option value="VER">#1 M. Verstappen (Red Bull)</option>
+          <option value="NOR">#4 L. Norris (McLaren)</option>
+          <option value="LEC">#16 C. Leclerc (Ferrari)</option>
+          <option value="HAM">#44 L. Hamilton (Mercedes)</option>
+        </select>
+      </div>
+
+      <div class="live-indicator">
+        <span class="pulse-dot"></span>
+        <span>TELEMETRY SYNCHRONIZED</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 4-Quadrant Engineering HUD Grid -->
+  <main class="dashboard-grid">
+
+    <!-- TOP-LEFT: 3D Tyre Visualizer & Real-time Mechanical Stresses -->
+    <section class="panel" id="panel-tyre-3d">
+      <div class="panel-header">
+        <span>FL TYRE // 3D PHYSICAL CARCASS & WEAR SIMULATION</span>
+        <span class="badge" id="tyre-status-badge">PIRELLI P-ZERO C3</span>
+      </div>
+      <div class="panel-content">
+        <div id="tyre-canvas-container"></div>
+        <div class="tyre-overlay-hud">
+          <div class="hud-row"><span>COMPOUND</span><span id="hud-compound" class="tyre-compound-pill pill-medium">MEDIUM (C3)</span></div>
+          <div class="hud-row"><span>ROTATION SPEED</span><span class="hud-val" id="hud-speed">284 km/h</span></div>
+          <div class="hud-row"><span>DYNAMIC CAMBER</span><span class="hud-val" id="hud-camber">-3.20°</span></div>
+          <div class="hud-row"><span>SLIP ANGLE</span><span class="hud-val" id="hud-slip">3.85°</span></div>
+          <div class="hud-row"><span>WEAR ESTIMATE</span><span class="hud-val" id="hud-wear-pct">18.4% (Optimum)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOP-RIGHT: Dynamic Tyre Contact Patch & Thermal Footprint -->
+    <section class="panel" id="panel-contact-patch">
+      <div class="panel-header">
+        <span>CONTACT PATCH // ASPHALT LOAD & THERMAL DISTRIBUTION</span>
+        <span class="badge">ISO-532 FRICTION PROXY</span>
+      </div>
+      <div class="panel-content">
+        <div class="contact-patch-wrapper">
+          <div class="patch-visual">
+            <canvas id="contact-patch-canvas" width="180" height="230"></canvas>
+            <div class="thermal-zones">
+              <div class="thermal-zone" style="background:#00f0ff; color:black;" id="tz-in">IN 102°C</div>
+              <div class="thermal-zone" style="background:#00e676; color:black;" id="tz-mid">MID 108°C</div>
+              <div class="thermal-zone" style="background:#ffb800; color:black;" id="tz-out">OUT 114°C</div>
+            </div>
+          </div>
+          <div class="patch-metrics">
+            <div class="metric-line"><span class="label">Wheel Load (Fz)</span><span class="val" id="metric-fz">436 kg</span></div>
+            <div class="metric-line"><span class="label">Lateral Force (Fy)</span><span class="val" id="metric-fy">-3.84 kN</span></div>
+            <div class="metric-line"><span class="label">Aligning Torque (Mz)</span><span class="val" id="metric-mz">36.2 Nm</span></div>
+            <div class="metric-line"><span class="label">Net Contact Area</span><span class="val" id="metric-area">21,450 mm²</span></div>
+            <div class="metric-line"><span class="label">Hot Pressure</span><span class="val" id="metric-press">22.4 psi</span></div>
+            <div class="metric-line"><span class="label">Vertical Deflection</span><span class="val" id="metric-deflect">15.8 mm</span></div>
+            <div class="metric-line"><span class="label">Bayesian Deg / Lap</span><span class="val" id="metric-deg-rate" style="color:var(--accent-cyan);">0.052 s/lap</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM-LEFT: Circuit GPS Map, Pit Delta & Undercut Window -->
+    <section class="panel" id="panel-circuit-map">
+      <div class="panel-header">
+        <span id="circuit-header-title">LAS VEGAS GP // GPS TRACK & UNDERCUT RADAR</span>
+        <span class="badge" id="circuit-laps-badge">50 LAPS TOTAL</span>
+      </div>
+      <div class="panel-content">
+        <div class="circuit-container">
+          <div class="track-map-box">
+            <svg id="track-svg" viewBox="0 0 100 100">
+              <path id="track-path-bg" d="" fill="none" stroke="#243044" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+              <path id="track-path-line" d="" fill="none" stroke="#ffb800" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+              <!-- Car Position Tracker -->
+              <circle id="car-dot" cx="0" cy="0" r="3.2" fill="#00f0ff" stroke="#ffffff" stroke-width="1.2"/>
+              <!-- Pit entry marker -->
+              <circle id="pit-marker" cx="0" cy="0" r="2.5" fill="#e10600"/>
+            </svg>
+          </div>
+          <div class="pit-radar-box">
+            <div class="pit-window-status" id="pit-window-banner">PIT WINDOW: OPEN (LAPS 16-24)</div>
+            <div class="metric-line"><span class="label">Median Pit Loss</span><span class="val" id="lbl-pit-loss">22.4 ± 1.6 s</span></div>
+            <div class="metric-line"><span class="label">Safety Car Rate</span><span class="val" id="lbl-sc-rate">0.63 / race (avg 5.2 laps)</span></div>
+            <div class="metric-line"><span class="label">Rejoin Traffic Delta</span><span class="val" id="lbl-rejoin-gap" style="color:var(--accent-green);">+3.8s into Clean Air</span></div>
+            <div class="metric-line"><span class="label">Undercut Viability</span><span class="val" id="lbl-undercut">STRONG (+1.4s gain/lap)</span></div>
+            <div class="metric-line"><span class="label">Active Lap</span><span class="val" id="lbl-current-lap" style="color:var(--accent-cyan); font-weight:bold;">Lap 20 / 50</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM-RIGHT: Telemetry Curves & Strategy Optimizer HUD -->
+    <section class="panel" id="panel-strategy-hud">
+      <div class="panel-header">
+        <span>PIT STRATEGY ENGINE // MONTE CARLO REGRET & SENSITIVITY</span>
+        <span class="badge">1,000 POSTERIOR DRAWS</span>
+      </div>
+      <div class="panel-content">
+        <div class="strategy-workspace">
+          
+          <!-- Telemetry & Degradation Curve Canvas -->
+          <div class="curves-panel">
+            <canvas id="curves-canvas"></canvas>
+          </div>
+
+          <!-- Strategy Optimizer & Interactive Sliders -->
+          <div class="strategy-command-panel">
+            
+            <div class="strategy-slider-card">
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span>Soft Tyre Pace Adv:</span>
+                  <span class="active-val" id="disp-soft-adv">+0.40 s</span>
+                </div>
+                <input type="range" id="slider-soft-adv" min="0.0" max="0.8" step="0.05" value="0.40">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <span>Degradation Scale:</span>
+                  <span class="active-val" id="disp-deg-scale">1.00x</span>
+                </div>
+                <input type="range" id="slider-deg-scale" min="0.5" max="2.2" step="0.1" value="1.0">
+              </div>
+            </div>
+
+            <!-- Strategy Rankings Table -->
+            <div class="rankings-table-container">
+              <table class="strat-table" id="strategy-rankings-table">
+                <thead>
+                  <tr>
+                    <th>STRATEGY</th>
+                    <th>STOPS</th>
+                    <th>REGRET</th>
+                    <th>PROB</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody id="strategy-tbody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
