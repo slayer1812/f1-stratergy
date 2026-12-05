@@ -11,6 +11,7 @@ def build_data():
     data_dir = base_dir / "data" / "processed"
     plots_dir = base_dir / "plots"
     out_file = base_dir / "dashboard" / "data.json"
+    driver_trace_path = data_dir / "dashboard_driver_traces.json"
 
     # 1. Pit losses
     pit_df = pd.read_csv(data_dir / "pit_loss_by_circuit.csv")
@@ -207,6 +208,106 @@ def build_data():
         ]
     }
 
+    # 7. Historical lap replay samples. These are measured lap-level fields;
+    # Lap rows carry measured elapsed session offsets. Position traces are added
+    # by Phase 3 for the supported dashboard circuits.
+    replay = {}
+    replay_circuits = ["Las Vegas", "Catalunya", "Austin", "Jeddah", "Baku", "Hungaroring"]
+    replay_drivers = ["VER", "NOR", "LEC", "HAM"]
+    if laps_path.exists():
+        for circ in replay_circuits:
+            cdf = df_laps[df_laps["Location"] == circ].copy()
+            if cdf.empty:
+                continue
+            # Prefer 2025 for the held-out replay, then 2024, then latest data.
+            years = sorted(cdf["Year"].dropna().unique().tolist(), reverse=True)
+            preferred_year = 2025 if 2025 in years else (2024 if 2024 in years else years[0])
+            ydf = cdf[cdf["Year"] == preferred_year].copy()
+            replay[circ] = {"year": int(preferred_year), "drivers": {}}
+            for driver in replay_drivers:
+                ddf = ydf[ydf["Driver"] == driver].sort_values(["LapNumber", "LapStart"])
+                if ddf.empty:
+                    continue
+                valid_starts = ddf["LapStart"].dropna()
+                replay_base = valid_starts.iloc[0] if len(valid_starts) else None
+                rows = []
+                for _, row in ddf.iterrows():
+                    if pd.isna(row.get("LapTimeS")) or pd.isna(row.get("LapNumber")):
+                        continue
+                    rows.append({
+                        "lap": int(row["LapNumber"]),
+                        "elapsed_s": round(float((row["LapStart"] - replay_base).total_seconds()), 3) if replay_base is not None and pd.notna(row["LapStart"]) else None,
+                        "lap_time_s": round(float(row["LapTimeS"]), 3),
+                        "compound": str(row["Compound"]),
+                        "tyre_life": int(row["TyreLife"]) if pd.notna(row["TyreLife"]) else None,
+                        "stint": int(row["Stint"]) if pd.notna(row["Stint"]) else None,
+                        "track_temp_c": round(float(row["TrackTemp"]), 1) if pd.notna(row["TrackTemp"]) else None,
+                        "air_temp_c": round(float(row["AirTemp"]), 1) if pd.notna(row["AirTemp"]) else None,
+                        "rainfall": bool(row["Rainfall"]) if pd.notna(row["Rainfall"]) else False,
+                        "track_status": str(row["TrackStatus"]) if pd.notna(row["TrackStatus"]) else "1",
+                        "is_sc": bool(row["is_sc"]),
+                        "is_vsc": bool(row["is_vsc"]),
+                        "is_clean": bool(row["is_clean"]),
+                    })
+                if rows:
+                    replay[circ]["drivers"][driver] = rows
+                    replay[circ].setdefault("base_utc", replay_base.isoformat() if replay_base is not None else None)
+
+    # 6b. Replace the former hand-authored circuit paths when the Phase 2
+    # position-derived geometry artifact is available. Keep the old paths as
+    # a fallback so the builder remains usable before geometry is downloaded.
+    geometry_file = data_dir / "track_geometry.json"
+    track_geometry = {}
+    if geometry_file.exists():
+        track_geometry = json.loads(geometry_file.read_text(encoding="utf-8"))
+        for circuit, item in track_geometry.items():
+            if item.get("points"):
+                track_coords[circuit] = item["points"]
+
+    if driver_trace_path.exists():
+        driver_traces = json.loads(driver_trace_path.read_text(encoding="utf-8"))
+        for circuit, traces in driver_traces.items():
+            if circuit in track_geometry and traces:
+                track_geometry[circuit]["driver_traces"] = traces
+
+    # Exact OpenF1 pit-in laps and tyre changes belong to the selected driver.
+    # The separate simulator inputs below remain circuit-level aggregates.
+    driver_keys = {1: "VER", 4: "NOR", 16: "LEC", 44: "HAM"}
+    cache_dir = base_dir / "data" / "api_cache"
+    for circuit, race in replay.items():
+        geometry = track_geometry.get(circuit, {})
+        session_key = geometry.get("session_key")
+        if session_key is None:
+            continue
+        pit_path = cache_dir / f"pit__session_key-{session_key}.json"
+        stints_path = cache_dir / f"stints__session_key-{session_key}.json"
+        if not pit_path.exists():
+            continue
+        pit_events = json.loads(pit_path.read_text(encoding="utf-8"))
+        stint_events = json.loads(stints_path.read_text(encoding="utf-8")) if stints_path.exists() else []
+        pit_history = {driver: [] for driver in driver_keys.values()}
+        for event in pit_events:
+            driver = driver_keys.get(int(event.get("driver_number", -1)))
+            lap = event.get("lap_number")
+            if driver not in pit_history or lap is None:
+                continue
+            number = int(lap)
+            driver_stints = [s for s in stint_events if int(s.get("driver_number", -1)) == int(event["driver_number"])]
+            before = [s for s in driver_stints if int(s.get("lap_end", 0)) <= number]
+            after = [s for s in driver_stints if int(s.get("lap_start", 0)) > number]
+            old = max(before, key=lambda s: int(s.get("lap_end", 0))) if before else None
+            new = min(after, key=lambda s: int(s.get("lap_start", 10**9))) if after else None
+            pit_history[driver].append({
+                "lap": number,
+                "from": str(old.get("compound", "UNKNOWN")).upper() if old else "UNKNOWN",
+                "to": str(new.get("compound", "UNKNOWN")).upper() if new else "UNKNOWN",
+                "pit_duration_s": round(float(event["pit_duration"]), 2) if event.get("pit_duration") is not None else None,
+                "stationary_s": round(float(event["stop_duration"]), 2) if event.get("stop_duration") is not None else None,
+            })
+        for stops in pit_history.values():
+            stops.sort(key=lambda stop: stop["lap"])
+        race["pit_stops"] = pit_history
+
     full_payload = {
         "circuits": sorted(list(pit_dict.keys())),
         "pit_loss": pit_dict,
@@ -214,14 +315,38 @@ def build_data():
         "posterior_deg": post_data,
         "strategies": strategies_data,
         "telemetry": telemetry_samples,
-        "track_coords": track_coords
+        "track_coords": track_coords,
+        "track_geometry": track_geometry,
+        "circuit_metadata": {
+            circuit: item.get("metadata", {})
+            for circuit, item in track_geometry.items()
+            if item.get("metadata")
+        },
+        "replay": replay,
+        "data_provenance": {
+            "replay": "measured lap-level OpenF1-derived fields; browser interpolation is not GPS telemetry",
+            "pit_history": "driver-specific OpenF1 pit-in laps and tyre-stint records; pit-lane time is not stationary service time",
+            "driver_traces": "OpenF1 location and car-speed samples normalized to the representative racing line; selected-driver traces when available",
+            "tyre_physics": "model estimate derived from posterior degradation, tyre age, lap pace, and weather",
+            "track_coords": "normalized XY path derived from an OpenF1 location trace; representative racing line, not a surveyed boundary",
+            "circuit_metadata": "sector boundaries are timing-aligned projections; corners are curvature-derived numbered candidates; DRS zones are clustered OpenF1 telemetry activations, not official FIA zone definitions",
+            "pit_loss": "shared circuit-level estimate, not selected-driver specific",
+            "neutralisation": "shared circuit-level historical rate, not selected-driver specific",
+            "strategies": "shared circuit-level model ranking, not selected-driver specific"
+        }
     }
 
     out_file.parent.mkdir(parents=True, exist_ok=True)
-    with open(out_file, "w", encoding="utf-8") as f:
-        json.dump(full_payload, f, indent=2)
+    payload = json.dumps(full_payload, indent=2)
+    out_file.write_text(payload, encoding="utf-8")
+    compact = json.dumps(full_payload, separators=(",", ":"), ensure_ascii=False)
+    (out_file.parent / "data.js").write_text(f"window.F1_DASHBOARD_DATA = {compact};\n", encoding="utf-8")
 
-    print(f"Successfully generated {out_file} ({out_file.stat().st_size / 1024:.1f} KB)")
+    docs_dir = base_dir / "docs"
+    if docs_dir.exists():
+        for name in ("data.json", "data.js"):
+            (docs_dir / name).write_bytes((out_file.parent / name).read_bytes())
+    print(f"Successfully generated {out_file} ({out_file.stat().st_size / 1024:.1f} KB) and compact data.js")
 
 if __name__ == "__main__":
     build_data()

@@ -3,197 +3,174 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>f1strat // High-Performance Strategy & Tyre Dynamics HUD</title>
+  <meta name="theme-color" content="#0b0e11">
+  <meta name="description" content="Explore historical Formula 1 race data, tyre degradation and probabilistic pit strategy.">
+  <title>f1strat — Race Strategy Studio</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-
-  <!-- Top Navigation & Global Controls -->
-  <header class="top-nav">
-    <div class="brand-section">
-      <span class="f1-badge">F1</span>
-      <span class="system-title">f1strat // PROBABILISTIC TYRE DYNAMICS & PIT STRATEGY ENGINE</span>
-      <span class="system-sub">v0.3.0</span>
-    </div>
-
-    <div class="controls-section">
-      <div class="ctrl-item">
-        <span class="ctrl-label">Circuit</span>
-        <select id="circuit-select">
-          <option value="Las Vegas" selected>Las Vegas GP</option>
-          <option value="Catalunya">Spanish GP (Catalunya)</option>
-          <option value="Austin">United States GP (COTA)</option>
-          <option value="Spa-Francorchamps">Belgian GP (Spa)</option>
-          <option value="Silverstone">British GP (Silverstone)</option>
-          <option value="Monza">Italian GP (Monza)</option>
-          <option value="Baku">Azerbaijan GP (Baku)</option>
-          <option value="Jeddah">Saudi GP (Jeddah)</option>
-          <option value="Hungaroring">Hungarian GP</option>
+  <header class="app-header">
+    <a class="brand-lockup" href="#top" aria-label="f1strat home">
+      <span class="brand-mark">F1<span>STRAT</span></span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-copy">
+        <span class="product-name">RACE STRATEGY STUDIO</span>
+        <span class="product-sub">Tyre behaviour · race replay · strategy analysis</span>
+      </span>
+    </a>
+    <div class="header-controls" aria-label="Dashboard controls">
+      <div class="control-group custom-select" data-select="circuit-select">
+        <label class="control-label" for="circuit-select">GRAND PRIX</label>
+        <button class="control-trigger" type="button" aria-expanded="false" aria-haspopup="listbox">
+          <span class="control-value">Las Vegas</span><span class="control-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="control-menu" role="listbox" aria-label="Choose a Grand Prix">
+          <button type="button" role="option" data-value="Las Vegas">Las Vegas</button>
+          <button type="button" role="option" data-value="Catalunya">Catalunya</button>
+          <button type="button" role="option" data-value="Austin">Austin</button>
+          <button type="button" role="option" data-value="Baku">Baku</button>
+          <button type="button" role="option" data-value="Jeddah">Jeddah</button>
+          <button type="button" role="option" data-value="Hungaroring">Hungaroring</button>
+        </div>
+        <select id="circuit-select" class="native-select" aria-hidden="true" tabindex="-1">
+          <option value="Las Vegas" selected>Las Vegas</option><option value="Catalunya">Catalunya</option>
+          <option value="Austin">Austin</option><option value="Baku">Baku</option>
+          <option value="Jeddah">Jeddah</option><option value="Hungaroring">Hungaroring</option>
         </select>
       </div>
-
-      <div class="ctrl-item">
-        <span class="ctrl-label">Season</span>
-        <select id="season-select">
-          <option value="2025" selected>2025 (Held-out Test)</option>
-          <option value="2024">2024 Championship</option>
-          <option value="2023">2023 Championship</option>
+      <div class="control-group custom-select driver-field" data-select="driver-select">
+        <label class="control-label" for="driver-select">CAR / REPLAY</label>
+        <button class="control-trigger" type="button" aria-expanded="false" aria-haspopup="listbox">
+          <span class="control-value">#1 · VERSTAPPEN</span><span class="control-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="control-menu" role="listbox" aria-label="Choose a driver replay">
+          <button type="button" role="option" data-value="VER">#1 · VERSTAPPEN <small>RED BULL RACING</small></button>
+          <button type="button" role="option" data-value="NOR">#4 · NORRIS <small>MCLAREN</small></button>
+          <button type="button" role="option" data-value="LEC">#16 · LECLERC <small>FERRARI</small></button>
+          <button type="button" role="option" data-value="HAM">#44 · HAMILTON <small>MERCEDES</small></button>
+        </div>
+        <select id="driver-select" class="native-select" aria-hidden="true" tabindex="-1">
+          <option value="VER">#1 · VERSTAPPEN</option><option value="NOR">#4 · NORRIS</option>
+          <option value="LEC">#16 · LECLERC</option><option value="HAM">#44 · HAMILTON</option>
         </select>
       </div>
-
-      <div class="ctrl-item">
-        <span class="ctrl-label">Telemetry Car</span>
-        <select id="driver-select">
-          <option value="VER">#1 M. Verstappen (Red Bull)</option>
-          <option value="NOR">#4 L. Norris (McLaren)</option>
-          <option value="LEC">#16 C. Leclerc (Ferrari)</option>
-          <option value="HAM">#44 L. Hamilton (Mercedes)</option>
-        </select>
-      </div>
-
-      <div class="live-badge">
-        <span class="pulse-dot"></span>
-        <span>TELEMETRY SYNCHRONIZED</span>
-      </div>
+      <div class="season-control control-group custom-select" data-select="season-select"><label class="control-label" for="season-select">SEASON</label><button class="control-trigger" type="button" aria-expanded="false" aria-haspopup="listbox"><span class="control-value">2025 · HELD-OUT TEST</span><span class="control-chevron" aria-hidden="true">⌄</span></button><div class="control-menu" role="listbox" aria-label="Choose season"><button type="button" role="option" data-value="2025">2025 · HELD-OUT TEST</button></div></div>
+      <select id="season-select" class="native-select" aria-hidden="true" tabindex="-1"><option value="2025" selected>2025</option></select>
+      <div class="connection-state"><span class="status-dot"></span><span>DATA READY</span></div>
     </div>
   </header>
 
-  <!-- Main 4-Quadrant Engineering HUD Grid -->
-  <main class="dashboard-grid">
-
-    <!-- TOP-LEFT: 3D Tyre Visualizer & Real-time Mechanical Stresses -->
-    <section class="panel" id="panel-tyre-3d">
-      <div class="panel-header">
-        <span>FL TYRE // 3D PHYSICAL CARCASS & WEAR SIMULATION</span>
-        <span class="tag" id="tyre-status-badge">PIRELLI P-ZERO C3</span>
+  <main id="top" class="page-shell">
+    <section class="page-intro" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow">F1 STRATEGY & RACE ANALYSIS</div>
+        <h1 id="page-title">Read the race. Model the next move.</h1>
+        <p>Historical OpenF1 replay paired with probabilistic tyre and pit-strategy estimates.</p>
       </div>
-      <div class="panel-body">
-        <div id="tyre-canvas-container"></div>
-        <div class="tyre-hud-overlay">
-          <div class="hud-item"><span class="lbl">COMPOUND</span><span id="hud-compound" class="compound-pill comp-pill-med">MEDIUM (C3)</span></div>
-          <div class="hud-item"><span class="lbl">ROTATION SPEED</span><span class="val" id="hud-speed">284 km/h</span></div>
-          <div class="hud-item"><span class="lbl">DYNAMIC CAMBER</span><span class="val" id="hud-camber">-3.20°</span></div>
-          <div class="hud-item"><span class="lbl">SLIP ANGLE</span><span class="val" id="hud-slip">3.85°</span></div>
-          <div class="hud-item"><span class="lbl">WEAR ESTIMATE</span><span class="val" id="hud-wear-pct">18.4% (Optimum)</span></div>
-        </div>
-      </div>
+      <div class="intro-note"><span class="intro-note-mark">i</span><span>Strategy rankings are modelled estimates, not live team advice.</span></div>
     </section>
 
-    <!-- TOP-RIGHT: Dynamic Tyre Contact Patch & Thermal Footprint -->
-    <section class="panel" id="panel-contact-patch">
-      <div class="panel-header">
-        <span>CONTACT PATCH // ASPHALT LOAD & THERMAL DISTRIBUTION</span>
-        <span class="tag">ISO-532 FRICTION PROXY</span>
-      </div>
-      <div class="panel-body">
-        <div class="patch-container">
-          <div class="patch-viewport">
-            <canvas id="contact-patch-canvas"></canvas>
-          </div>
-          <div class="patch-telemetry-col">
-            <div class="metric-row highlight"><span class="m-label">Wheel Load (Fz)</span><span class="m-val" id="metric-fz">436 kg</span></div>
-            <div class="metric-row"><span class="m-label">Lateral Force (Fy)</span><span class="m-val" id="metric-fy">-3.84 kN</span></div>
-            <div class="metric-row"><span class="m-label">Aligning Torque (Mz)</span><span class="m-val" id="metric-mz">36.2 Nm</span></div>
-            <div class="metric-row"><span class="m-label">Net Contact Area</span><span class="m-val" id="metric-area">21,450 mm²</span></div>
-            <div class="metric-row"><span class="m-label">Hot Pressure</span><span class="m-val" id="metric-press">22.4 psi</span></div>
-            <div class="metric-row"><span class="m-label">Vertical Deflection</span><span class="m-val" id="metric-deflect">15.8 mm</span></div>
-            <div class="metric-row cyan"><span class="m-label">Bayesian Deg / Lap</span><span class="m-val" id="metric-deg-rate">0.052 s/lap</span></div>
-            
-            <div class="thermal-strip">
-              <div class="t-zone" style="background:#00f0ff;" id="tz-in">IN 102°C</div>
-              <div class="t-zone" style="background:#00e676;" id="tz-mid">MID 108°C</div>
-              <div class="t-zone" style="background:#ffb800;" id="tz-out">OUT 114°C</div>
-            </div>
-          </div>
+    <section class="dashboard-grid" aria-label="Race analysis dashboard">
+      <section class="panel track-panel" aria-labelledby="track-heading">
+        <div class="panel-header">
+          <div><span class="eyebrow">01 / CIRCUIT</span><h2 id="track-heading"><span id="circuit-header-title">LAS VEGAS · VER RACE STRATEGY</span></h2></div>
+          <span class="panel-tag" id="geometry-source-badge">OPENF1 TRACE</span>
         </div>
-      </div>
-    </section>
-
-    <!-- BOTTOM-LEFT: Circuit GPS Map, Pit Delta & Undercut Window -->
-    <section class="panel" id="panel-circuit-map">
-      <div class="panel-header">
-        <span id="circuit-header-title">LAS VEGAS GP // GPS TRACK & UNDERCUT RADAR</span>
-        <span class="tag" id="circuit-laps-badge">50 LAPS TOTAL</span>
-      </div>
-      <div class="panel-body">
-        <div class="radar-container">
-          <div class="track-viewport">
-            <svg id="track-svg" viewBox="0 0 100 100">
-              <path id="track-path-bg" d="" fill="none"/>
-              <path id="track-path-line" d="" fill="none"/>
-              <circle id="car-dot" cx="0" cy="0" r="2.8" fill="#00f0ff" stroke="#ffffff" stroke-width="1.2"/>
+        <div class="panel-content track-content">
+          <div class="map-legend"><span class="legend-detail"><span id="geometry-detail-badge" class="geometry-detail">DRIVER GPS SPEED · SHARED CIRCUIT SHAPE</span><span><i class="legend-line"></i>RACING LINE</span></span><span><i class="legend-dot"></i>REPLAY CAR</span><span><i class="legend-sector"></i>SECTOR</span><span><i class="legend-drs"></i>DRS WINDOW</span><span class="speed-legend"><i></i>AVG SPEED: SLOW → FAST</span></div>
+          <div class="mini-map">
+            <svg id="track-svg" viewBox="0 0 100 100" role="img" aria-label="Circuit map with replay position">
+              <path id="track-path-bg" d="" fill="none"></path><path id="track-path-line" d="" fill="none"></path>
+              <g id="speed-segments-layer"></g><g id="drs-zones-layer"></g><g id="sector-layer"></g><g id="corner-layer"></g>
+              <circle id="car-halo" cx="0" cy="0" r="4.7" class="car-halo"></circle><circle id="car-dot" cx="0" cy="0" r="2.4" fill="#f5f7fa" stroke="#e10600" stroke-width="1.2"></circle>
             </svg>
+            <div class="map-label"><span>SHARED REPRESENTATIVE CIRCUIT SHAPE · SELECTED-DRIVER SPEED</span><span id="circuit-laps-badge">50 LAPS TOTAL</span></div>
           </div>
-          <div class="radar-telemetry-col">
-            <div class="window-banner open" id="pit-window-banner">PIT WINDOW: OPEN (LAPS 16-24)</div>
-            <div class="metric-row"><span class="m-label">Median Pit Loss</span><span class="m-val" id="lbl-pit-loss">22.4 ± 1.6 s</span></div>
-            <div class="metric-row"><span class="m-label">Safety Car Rate</span><span class="m-val" id="lbl-sc-rate">0.63 / race (5.2 laps)</span></div>
-            <div class="metric-row highlight"><span class="m-label">Rejoin Traffic Gap</span><span class="m-val" id="lbl-rejoin-gap" style="color:var(--neon-green);">+3.8s into Clean Air</span></div>
-            <div class="metric-row"><span class="m-label">Undercut Advantage</span><span class="m-val" id="lbl-undercut" style="color:var(--gold);">STRONG (+1.4s/lap)</span></div>
-            <div class="metric-row cyan"><span class="m-label">Active Lap</span><span class="m-val" id="lbl-current-lap">Lap 20 / 50</span></div>
+          <div class="map-playback"><div class="playback-readout"><span>RACE REPLAY</span><strong id="replay-clock-label">LAP 5 · 0:00</strong><span id="replay-runtime-label">DRAG TO SCRUB</span></div><input id="replay-progress" type="range" min="0" max="1000" value="0" aria-label="Scrub race replay"></div>
+        </div>
+      </section>
+
+      <section class="panel strategy-panel" aria-labelledby="strategy-heading">
+        <div class="panel-header">
+          <div><span class="eyebrow">02 / STRATEGY MODEL</span><h2 id="strategy-heading">Pit-stop decision support</h2></div>
+          <span class="panel-tag model-tag" id="strategy-scope">CIRCUIT-LEVEL MODEL · 2025 REPLAY</span>
+        </div>
+        <div class="panel-content strategy-content">
+          <div class="decision-card">
+            <div><span class="eyebrow">TOP-RANKED PLAN</span><strong id="primary-strategy">1 STOP</strong><span id="primary-stints">MEDIUM → HARD</span></div>
+            <div class="decision-confidence"><span>CHANCE OF BEST</span><strong id="primary-prob">—</strong><small>across model draws</small></div>
+          </div>
+          <p class="strategy-explainer">Rankings compare expected regret under editable tyre assumptions; the fresh-soft advantage is not a measured telemetry value. A low probability of being best means several plans remain plausible.</p>
+          <div class="assumption-controls" aria-label="Model assumptions">
+            <label class="assumption-control" for="slider-soft-adv"><span>Fresh soft advantage</span><output id="disp-soft-adv">+0.40 s</output><input type="range" id="slider-soft-adv" min="0.0" max="0.8" step="0.05" value="0.40"></label>
+            <label class="assumption-control" for="slider-deg-scale"><span>Tyre wear scale</span><output id="disp-deg-scale">1.00×</output><input type="range" id="slider-deg-scale" min="0.5" max="2.2" step="0.1" value="1.0"></label>
+          </div>
+          <div class="table-scroll"><table class="strategy-table"><thead><tr><th>PLAN</th><th>STOPS</th><th>AVG. REGRET</th><th>BEST DRAWS</th><th>STATUS</th></tr></thead><tbody id="strategy-tbody"></tbody></table></div>
+          <div class="detail-footer"><span>SC RATE <b id="lbl-sc-rate">0.63 / race</b></span><span>PIT LOSS <b id="lbl-pit-loss">22.4 ± 1.6 s</b></span></div>
+        </div>
+      </section>
+
+      <section class="panel tyre-panel" aria-labelledby="tyre-heading">
+        <div class="panel-header">
+          <div><span class="eyebrow">03 / TYRE DYNAMICS</span><h2 id="tyre-heading">Tyre state & degradation</h2></div>
+          <span class="panel-tag" id="tyre-status-badge">HISTORICAL STINT</span>
+        </div>
+        <div class="panel-content tyre-content">
+          <div id="tyre-canvas-container" aria-label="Three-dimensional tyre visualization"></div>
+          <div class="tyre-data">
+            <div class="compound-line"><span class="compound-dot"></span><strong id="hud-compound">MEDIUM</strong><span id="hud-speed">284 km/h</span></div>
+            <div class="data-grid">
+              <div><span>TYRE WEAR <em>EST</em></span><strong id="hud-wear-pct">MODEL 18%</strong></div>
+              <div><span>LAP / TRACE</span><strong id="lbl-current-lap">20 / 50</strong></div>
+              <div><span>CAMBER <em>EST</em></span><strong id="hud-camber">−3.20°</strong></div>
+              <div><span>SLIP ANGLE <em>EST</em></span><strong id="hud-slip">3.85°</strong></div>
+              <div><span>DEGRADATION</span><strong id="metric-deg-rate">0.052 s/lap</strong></div>
+              <div><span>REPLAY MODE</span><strong id="telemetry-mode">HISTORICAL</strong></div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- BOTTOM-RIGHT: Telemetry Curves & Strategy Optimizer HUD -->
-    <section class="panel" id="panel-strategy-hud">
-      <div class="panel-header">
-        <span>PIT STRATEGY ENGINE // MONTE CARLO REGRET & SENSITIVITY</span>
-        <span class="tag">1,000 POSTERIOR DRAWS</span>
-      </div>
-      <div class="panel-body">
-        <div class="strategy-container">
-          
-          <div class="curves-wrapper">
-            <canvas id="curves-canvas"></canvas>
-          </div>
-
-          <div class="strategy-control-col">
-            
-            <div class="slider-panel">
-              <div class="slider-group">
-                <div class="slider-header">
-                  <span>Soft Tyre Pace Adv:</span>
-                  <span class="s-val" id="disp-soft-adv">+0.40 s</span>
-                </div>
-                <input type="range" id="slider-soft-adv" min="0.0" max="0.8" step="0.05" value="0.40">
-              </div>
-
-              <div class="slider-group">
-                <div class="slider-header">
-                  <span>Degradation Scale:</span>
-                  <span class="s-val" id="disp-deg-scale">1.00x</span>
-                </div>
-                <input type="range" id="slider-deg-scale" min="0.5" max="2.2" step="0.1" value="1.0">
-              </div>
-            </div>
-
-            <div class="rankings-table-wrap">
-              <table class="f1-table" id="strategy-rankings-table">
-                <thead>
-                  <tr>
-                    <th>STRATEGY</th>
-                    <th>STOPS</th>
-                    <th>REGRET</th>
-                    <th>PROB</th>
-                    <th>STATUS</th>
-                  </tr>
-                </thead>
-                <tbody id="strategy-tbody">
-                </tbody>
-              </table>
-            </div>
-
-          </div>
-
+      <section class="panel lap-panel" aria-labelledby="lap-heading">
+        <div class="panel-header">
+          <div><span class="eyebrow">04 / LAP ANALYSIS</span><h2 id="lap-heading">Historical pace & replay</h2></div>
+          <div class="panel-actions"><span class="replay-state"><i></i><span id="telemetry-mode-duplicate">HISTORICAL REPLAY</span></span><button id="replay-toggle" class="action-button" type="button">PAUSE</button></div>
         </div>
-      </div>
+        <div class="panel-content lap-content">
+          <div class="lap-summary">
+            <div><span>REPLAY LAP</span><strong id="lap-summary-value">LAP 20 / 50</strong></div>
+            <div><span>TRACE SPEED</span><strong id="lap-summary-speed">284 KM/H</strong></div>
+            <div><span>PIT WINDOW</span><strong id="pit-window-banner">OPEN</strong></div>
+          </div>
+          <div class="pit-history-block"><span class="pit-history-label">SELECTED DRIVER · RECORDED PIT STOPS <small>(STINT CHANGE SHOWN WHEN AVAILABLE)</small></span><div id="pit-history" class="pit-history" aria-live="polite">Loading race history…</div></div>
+          <div class="chart-wrap"><canvas id="curves-canvas" aria-label="Tyre compound pace and degradation model chart"></canvas></div>
+          <div class="chart-caption"><span>MODELLED PACE VS FRESH · PER TYRE-AGE LAP</span><span class="pace-key"><i class="soft-line"></i>SOFT <i class="medium-line"></i>MEDIUM <i class="hard-line"></i>HARD</span></div>
+        </div>
+      </section>
+
+      <section class="panel contact-panel" aria-labelledby="contact-heading">
+        <div class="panel-header">
+          <div><span class="eyebrow">05 / TYRE MODEL</span><h2 id="contact-heading">Contact patch estimate</h2></div>
+          <span class="panel-tag model-tag">ESTIMATED</span>
+        </div>
+        <div class="panel-content contact-content">
+          <div class="patch-viewport"><div class="patch-heading"><span>MODELLED SURFACE TEMP.</span><span>INNER → OUTER</span></div><canvas id="contact-patch-canvas" aria-label="Estimated tyre contact patch heatmap by tread position"></canvas><div class="heatmap-scale"><span>COOL</span><i></i><span>OPTIMUM</span><i></i><span>HOT</span></div></div>
+          <div class="metric-list">
+            <div><span>WHEEL LOAD</span><strong id="metric-fz">436 kg</strong></div>
+            <div><span>LATERAL FORCE</span><strong id="metric-fy">−3.84 kN</strong></div>
+            <div><span>ALIGNING TORQUE</span><strong id="metric-mz">36.2 Nm</strong></div>
+            <div><span>CONTACT AREA</span><strong id="metric-area">21,450 mm²</strong></div>
+            <div><span>PRESSURE</span><strong id="metric-press">22.4 psi</strong></div>
+            <div><span>DEFLECTION</span><strong id="metric-deflect">15.8 mm</strong></div>
+          </div>
+          <div class="thermal-strip"><span id="tz-in">IN 102°C</span><span id="tz-mid">MID 108°C</span><span id="tz-out">OUT 114°C</span></div>
+        </div>
+      </section>
     </section>
 
+    <footer class="provenance-footer"><span>DATA</span> OpenF1 race telemetry <span class="footer-separator">·</span> <span>METHOD</span> Bayesian tyre degradation + Monte Carlo strategy simulation <span class="footer-separator">·</span> Contact-patch and force values are illustrative model estimates, not measured tyre telemetry.</footer>
   </main>
-
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
