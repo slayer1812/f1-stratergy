@@ -1,5 +1,5 @@
 # f1-stratergy
-<<<<<<< HEAD
+
 # f1strat: a probabilistic pit-strategy simulator for Formula 1
 
 A data pipeline, a hierarchical Bayesian tyre-degradation model and a Monte Carlo strategy
